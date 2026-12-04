@@ -31,8 +31,7 @@
     accounting: '<path d="M3 7h18v13H3Z M3 7l4-4h10l4 4M8 12h8"/>',
     customers: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     reports: '<path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/>',
-    settings: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'
-,
+    settings: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
     warehouse: '<path d="M3 9 12 3l9 6v12H3Z M7 21V12h10v9M7 16h10"/>',
     gold: '<path d="m3 9 4-5h10l4 5-9 12L3 9Z M3 9h18M7 4l5 17 5-17"/>'
   };
