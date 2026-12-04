@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CustomerType;
 use App\Models\Concerns\HasFiscalYear;
+use App\Models\Gold\GoldCrmFollowup;
 use App\Models\Scopes\FiscalYearScope;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -47,6 +48,13 @@ class Customer extends Model
         'disc_rate',
         'company_id',
         'type',
+        'is_customer',
+        'is_supplier',
+    ];
+
+    protected $casts = [
+        'is_customer' => 'boolean',
+        'is_supplier' => 'boolean',
     ];
 
     protected $attributes = [
@@ -106,5 +114,20 @@ class Customer extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class, 'customer_id');
+    }
+
+    public function followups(): HasMany
+    {
+        return $this->hasMany(GoldCrmFollowup::class, 'customer_id');
+    }
+
+    public function scopeCustomers($query)
+    {
+        return $query->where('is_customer', true);
+    }
+
+    public function scopeSuppliers($query)
+    {
+        return $query->where('is_supplier', true);
     }
 }

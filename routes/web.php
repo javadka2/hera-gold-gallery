@@ -115,6 +115,7 @@ Route::group(['middleware' => ['auth', 'check-permission', 'ensure-feature-enabl
     Route::get('customers/export', [Controllers\CustomerController::class, 'export'])->name('customers.export');
     Route::get('customers/import', [Controllers\CustomerController::class, 'importForm'])->name('customers.import');
     Route::post('customers/import', [Controllers\CustomerController::class, 'import'])->name('customers.import.store');
+    Route::resource('suppliers', Controllers\SupplierController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('customers', Controllers\CustomerController::class);
     Route::resource('customer-groups', Controllers\CustomerGroupController::class);
     Route::get('bank-accounts/search-bank', [Controllers\BankAccountController::class, 'searchBank'])->name('bank-accounts.search-bank');

@@ -95,6 +95,10 @@ class CustomerGroupService
 
     public function delete(CustomerGroup $customerGroup): void
     {
+        if ($customerGroup->suppliers()->exists()) {
+            throw new \RuntimeException('این گروه هنوز به تأمین‌کننده متصل است و قابل حذف نیست.');
+        }
+
         DB::transaction(function () use ($customerGroup) {
             foreach ($customerGroup->customers as $customer) {
                 app(ActivityLogService::class)->deleteModels($customer->comments()->getQuery());
