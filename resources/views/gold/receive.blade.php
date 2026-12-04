@@ -76,7 +76,7 @@
                         <span>تأمین‌کننده <b class="hera-required">*</b></span>
                         <select class="hera-select" name="supplier_customer_id" required>
                             <option value="">انتخاب تأمین‌کننده</option>
-                            @foreach($customers as $customer)
+                            @foreach($suppliers as $customer)
                                 <option value="{{ $customer->id }}" @selected(old('supplier_customer_id') == $customer->id)>{{ $customer->name }}</option>
                             @endforeach
                         </select>
@@ -87,14 +87,14 @@
                         <small>این مبلغ برای ثبت حسابداری خرید استفاده می‌شود.</small>
                     </label>
                 </div>
-                @if($customers->isEmpty())
+                @if($suppliers->isEmpty())
                     <div class="hera-note mt-4" role="alert">
                         هنوز تأمین‌کننده‌ای ثبت نشده است.
-                        @can('customers.create') <a class="hera-link" href="{{ route('customers.create') }}">ثبت تأمین‌کننده جدید</a> @endcan
+                        @can('suppliers.create') <a class="hera-link" href="{{ route('suppliers.create') }}">ثبت تأمین‌کننده جدید</a> @endcan
                     </div>
                 @else
-                    @can('customers.create')
-                        <p class="hera-section-intro mt-3">تأمین‌کننده در فهرست نیست؟ <a href="{{ route('customers.create') }}" class="hera-link">حساب جدید ایجاد کنید</a> و سپس به این صفحه برگردید.</p>
+                    @can('suppliers.create')
+                        <p class="hera-section-intro mt-3">تأمین‌کننده در فهرست نیست؟ <a href="{{ route('suppliers.create') }}" class="hera-link">حساب جدید ایجاد کنید</a> و سپس به این صفحه برگردید.</p>
                     @endcan
                 @endif
             </section>
@@ -105,7 +105,7 @@
                 <h2 class="hera-section-title" id="confirmation-title">۳. ثبت قطعه در انبار</h2>
                 <p class="hera-section-intro">پس از ثبت، قطعه در دسته انتخاب‌شده نمایش داده می‌شود و اجرت پیش‌فرض آن در فرم فروش قرار می‌گیرد.</p>
                 <div class="hera-form-actions">
-                    <button class="hera-btn hera-btn-primary" type="submit" @disabled($customers->isEmpty())>ثبت قطعه و سند خرید</button>
+                    <button class="hera-btn hera-btn-primary" type="submit" @disabled($suppliers->isEmpty())>ثبت قطعه و سند خرید</button>
                     <a class="hera-btn" href="{{ route('gold.pieces.index') }}">انصراف</a>
                 </div>
             </section>

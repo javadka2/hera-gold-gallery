@@ -5,16 +5,16 @@
                 @php
                     $initialCustomerId = old('customer_id', $ancillaryCost->customer_id ?? null);
                     $initialSelectedValue = $initialCustomerId ? "customer-$initialCustomerId" : null;
-                    $hint = '<a class="link text-blue-500 hover:underline" href="' .route('customers.create') .'">' . __('Add Customer') . '</a>';
+                    $hint = '<a class="link text-blue-500 hover:underline" href="' .route('suppliers.create') .'">' . 'افزودن تأمین‌کننده' . '</a>';
                 @endphp
 
                 <div class="flex flex-wrap w-full lg:w-3/4" x-data="{
                         customer_id: '{{ $initialCustomerId }}',
                         selectedValue: '{{ $initialSelectedValue }}',
                     }">
-                    <span class="flex text-gray-500">{{ __('Customer') }}
-                        <a href="{{ route('customers.create') }}"
-                            class="btn btn-xs btn-ghost text-blue-500 hover:text-blue-700" title="{{ __('Add Customer') }}">
+                    <span class="flex text-gray-500">{{ 'تأمین‌کننده' }}
+                        <a href="{{ route('suppliers.create') }}"
+                            class="btn btn-xs btn-ghost text-blue-500 hover:text-blue-700" title="{{ 'افزودن تأمین‌کننده' }}">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -23,10 +23,10 @@
                         </a>
                     </span>
 
-                    <x-select-box url="{{ route('ancillary-costs.search-customer') }}" :options="[['headerGroup' => 'customer', 'options' => $customers]]" x-model="selectedValue"
+                    <x-select-box url="{{ route('ancillary-costs.search-customer') }}" :options="[['headerGroup' => 'supplier', 'options' => $customers]]" x-model="selectedValue"
                         x-init="if (!selectedValue && customer_id) {
                             selectedValue = 'customer-' + customer_id;
-                        }" placeholder="{{ __('Select Customer') }}" hint='{!! $hint !!}'
+                        }" placeholder="{{ 'انتخاب تأمین‌کننده' }}" hint='{!! $hint !!}'
                         @selected="customer_id = $event.detail.id;" />
                     <x-input x-bind:value="customer_id" name="customer_id" hidden />
                 </div>

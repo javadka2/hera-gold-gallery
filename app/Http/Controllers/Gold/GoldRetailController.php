@@ -87,7 +87,7 @@ class GoldRetailController extends Controller
         GoldPieceCategory::ensureDefaultsForCompany($companyId);
 
         return view('gold.receive', [
-            'customers' => $this->customers(),
+            'suppliers' => $this->suppliers(),
             'categories' => GoldPieceCategory::where('company_id', $companyId)
                 ->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(),
         ]);
@@ -278,6 +278,12 @@ class GoldRetailController extends Controller
     private function customers()
     {
         return Customer::withoutGlobalScopes()->where('company_id', getActiveLegacyCompany())
-            ->where('fiscal_year_id', getActiveFiscalYear())->orderBy('name')->get(['id', 'name']);
+            ->where('fiscal_year_id', getActiveFiscalYear())->where('is_customer', true)->orderBy('name')->get(['id', 'name']);
+    }
+
+    private function suppliers()
+    {
+        return Customer::withoutGlobalScopes()->where('company_id', getActiveLegacyCompany())
+            ->where('fiscal_year_id', getActiveFiscalYear())->where('is_supplier', true)->orderBy('name')->get(['id', 'name']);
     }
 }
