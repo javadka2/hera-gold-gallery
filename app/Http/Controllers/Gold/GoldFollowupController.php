@@ -63,7 +63,7 @@ class GoldFollowupController extends Controller
         if ($isAnnual) {
             $month = (int) $data['event_month'];
             $day = (int) $data['event_day'];
-            $maximumDay = $month <= 6 ? 31 : 30;
+            $maximumDay = $month <= 6 ? 31 : ($month <= 11 ? 30 : 29);
             if ($day > $maximumDay) {
                 throw ValidationException::withMessages([
                     'event_day' => 'روز انتخاب‌شده برای ماه موردنظر معتبر نیست.',
