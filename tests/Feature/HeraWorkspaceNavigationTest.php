@@ -3,21 +3,45 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
-use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class HeraWorkspaceNavigationTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $user = new User;
-        $user->setRelation('roles', new Collection([new Role(['name' => 'Super-Admin'])]));
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        config([
+            'gold.retail_ui' => true,
+            'active-fiscal-year-id' => 1,
+        ]);
+
+        $user = User::factory()->create();
+
+        $permissions = collect([
+            'home.*',
+            'customers.index',
+            'reports.trial-balance',
+            'warehouses.index',
+            'gold.pieces.*',
+            'gold.followups.*',
+            'gold.settings.*',
+            'access-super-admin-panel',
+        ])->map(fn (string $name): Permission => Permission::firstOrCreate([
+            'name' => $name,
+            'guard_name' => 'web',
+        ]));
+
+        $user->givePermissionTo($permissions);
         $this->actingAs($user);
-        config(['gold.retail_ui' => true, 'active-fiscal-year-id' => 1]);
     }
 
     public function test_accounting_menu_does_not_repeat_gold_or_platform_links(): void
