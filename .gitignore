@@ -1,0 +1,49 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Laravel generated files
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/testing/
+/storage/framework/views/
+/storage/debugbar/
+/storage/app/mpdf/
+
+# Keep HERA development backups
+/storage/app/*
+!/storage/app/hera-ui-backups/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+auth.json
+
+# Database dumps and local databases
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# Test cache
+.phpunit.result.cache
+/.phpunit.cache
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+/.fleet/
+/.idea/
+/.vscode/
+
+# Logs and temporary files
+npm-debug.log*
+yarn-error.log*
+*.log
+*.tmp

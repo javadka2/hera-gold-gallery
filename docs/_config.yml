@@ -1,0 +1,11 @@
+title: امیر
+description: نرم‌افزار آزاد حسابداری لاراول برای کسب‌وکارهای ایرانی
+
+kramdown:
+  parse_block_html: true
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

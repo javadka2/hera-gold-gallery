@@ -1,0 +1,150 @@
+.invoiceType {
+    text-align: center;
+    font-weight: bold;
+    font-size: 15pt;
+    width: 80%;
+}
+
+.invoiceInfo {
+    text-align: center;
+    width: 20%;
+    padding: 7.5px;
+    font-size: 10pt;
+    border: 1px solid #9a8b73;
+    background-color: #f1e7d2;
+}
+
+.contractTable {
+    width: 100%;
+    table-layout: fixed;
+    margin-top: 2px;
+    margin-left: 2px;
+    border-right: 1px solid #9a8b73;
+    border-left: 1px solid #9a8b73;
+}
+
+.contractTitle {
+    padding: 7.5px;
+    font-size: 9pt;
+    font-weight: bold;
+    border-top: 1px solid #9a8b73;
+    border-bottom: 1px solid #9a8b73;
+    text-align: center !important;
+    background-color: #f1e7d2;
+}
+
+.logo {
+    direction: rtl;
+    border: none;
+}
+
+.contractSection {
+    padding: 7.5px;
+    font-size: 10pt;
+    direction: rtl;
+    line-height: 1.5em;
+}
+
+.red {
+    color: #795a28;
+}
+
+.transactionsTable {
+    margin-left: 2px;
+    border-right: 1px solid #9a8b73;
+    text-align: right;
+    width: 100%;
+}
+
+.transactionsHeader {
+    padding: 5px;
+    font-size: 9pt;
+    border-left: 1px solid #9a8b73;
+    border-top: 1px solid #9a8b73;
+    border-bottom: 1px solid #9a8b73;
+    text-align: center !important;
+    direction: rtl;
+    font-weight: bold;
+}
+
+.transactionsRow {
+    font-size: 10pt;
+    border-left: 1px solid #9a8b73;
+    border-bottom: 1px solid #9a8b73;
+    text-align: center !important;
+    direction: rtl;
+    padding: 5px;
+}
+
+.transactionsHeaderIndex {
+    font-size: 7pt;
+    border-left: 1px solid #9a8b73;
+    border-top: 1px solid #9a8b73;
+    border-bottom: 1px solid #9a8b73;
+    text-align: center !important;
+    direction: rtl;
+    font-weight: bold;
+}
+
+.transactionsRowIndex {
+    font-size: 8pt;
+    font-weight: bold;
+}
+
+.invoiceDesc {
+    padding: 10px;
+    border-bottom: 1px solid #9a8b73;
+    border-left: 1px solid #9a8b73;
+    font-size: 10pt;
+}
+
+.totalInvoiceTransactions {
+    background-color: #f1e7d2;
+    border-left: 1px solid #9a8b73;
+    text-align: center !important;
+    direction: rtl;
+    font-size: 10pt;
+}
+
+.signature {
+    padding: 5px;
+    border: none;
+    font-size: 10pt;
+}
+
+.payType {
+    padding: 10px;
+    border-top: 1px solid #9a8b73;
+    border-bottom: 1px solid #9a8b73;
+    font-size: 10pt;
+}
+
+.cashType {
+    border: 1px solid #9a8b73;
+    border-right: none;
+    font-size: 10pt;
+}
+
+.leftBorder {
+    border-left: none;
+}
+
+@page {
+    margin: 5mm 5mm 0 5mm;
+}
+
+* {
+    font-family: "Sahel"
+}
+/* HERA paper-first invoice design. mPDF-compatible CSS. */
+body { color: #28231d; background-color: #ffffff; }
+.hera-invoice-brand { width: 100%; margin-bottom: 5pt; border-bottom: 1.5pt solid #b39458; }
+.hera-invoice-brand td { padding: 2pt 4pt 4pt; vertical-align: middle; }
+.hera-invoice-brand .brand-label { color: #795a28; font-size: 10pt; font-weight: bold; text-align: right; }
+.invoiceType { color: #28231d; }
+.transactionsHeader, .transactionsHeaderIndex { background-color: #eee5d5; color: #28231d; }
+.transactionsRow { background-color: #ffffff; }
+.hera-invoice-total td.transactionsRow { background-color: #f1e7d2; font-weight: bold; }
+.totalInvoiceTransactions { font-weight: bold; color: #28231d; }
+.contractTable, .transactionsTable { margin-top: 5pt; }
+.signature { padding-top: 12pt; padding-bottom: 12pt; }

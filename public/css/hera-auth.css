@@ -1,0 +1,45 @@
+/* HERA authentication surface; scoped so financial screens remain unchanged. */
+body.hera-auth { margin:0; direction:inherit; min-width:0; color:var(--hera-brand-ink); background:var(--hera-brand-charcoal); font-family:var(--hera-brand-font) !important; }
+.hera-auth .hera-auth-shell { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; background:linear-gradient(90deg,rgba(18,18,18,.2),transparent 80%), url('../images/hera-auth-background.webp') center right/cover no-repeat; }
+.hera-auth .hera-auth-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:24px clamp(20px,4vw,64px); color:var(--hera-brand-ivory); }
+.hera-auth .hera-auth-wordmark { font-size:17px; font-weight:700; letter-spacing:.14em; }
+.hera-auth .hera-auth-wordmark span { letter-spacing:0; color:var(--hera-brand-gold-light); }
+.hera-auth .hera-auth-language select { background:#151311e8; color:#fff; border:1px solid #bba06b99; border-radius:8px; padding:8px 14px; min-height:40px; font:inherit; cursor:pointer; }
+.hera-auth .login-bg { display:flex; flex-direction:column; flex:1; min-height:0; background:none !important; border:0; border-radius:0; overflow:visible; }
+.hera-auth .hera-auth-stage { display:flex; flex:1; align-items:center; justify-content:flex-start; direction:ltr; padding:26px clamp(24px,8vw,140px) 36px; }
+.hera-auth .hera-auth-card { width:min(100%,440px); max-width:none; padding:32px 36px; border-radius:22px; background:var(--hera-brand-ivory); color:var(--hera-brand-ink); box-shadow:0 25px 85px #0007; border:1px solid #ffffff99; text-align:start; direction:ltr; }
+html[dir="rtl"] .hera-auth .hera-auth-card {direction:rtl;}
+.hera-auth .hera-auth-brand { display:flex; align-items:center; flex-direction:column; gap:7px; padding-bottom:19px; margin-bottom:22px; border-bottom:1px solid var(--hera-brand-border); }
+.hera-auth .hera-auth-brand img { display:block; width:160px; max-width:80%; height:auto; mix-blend-mode:multiply; }
+.hera-auth .hera-auth-eyebrow { color:var(--hera-brand-gold-deep); font-size:11px; font-weight:700; letter-spacing:.08em; }
+html[dir="rtl"] .hera-auth .hera-auth-eyebrow {letter-spacing:0;}
+.hera-auth .hera-auth-card h1 { font-size:25px; line-height:1.55; font-weight:700; text-align:start; margin:0 0 8px; }
+.hera-auth .hera-auth-intro { color:var(--hera-brand-muted); font-size:13px; line-height:1.9; margin:0 0 23px; }
+.hera-auth .hera-auth-card form { width:100%; }
+.hera-auth .hera-auth-field { display:flex; flex-direction:column; gap:7px; margin:0 0 17px; }
+.hera-auth .hera-auth-field label,.hera-auth .hera-auth-card form label > span { font-size:13px; font-weight:700; }
+.hera-auth .hera-auth-card input:not([type=hidden]):not([type=checkbox]):not([type=radio]), .hera-auth .hera-auth-card select { display:block; width:100%; max-height:none; min-height:48px; border:1px solid var(--hera-brand-border); border-radius:var(--hera-brand-radius); padding:11px 13px; background:#fff; color:var(--hera-brand-ink); font:inherit; font-size:14px; box-shadow:none; }
+.hera-auth .hera-auth-card input[type=email],.hera-auth .hera-auth-card input[type=password] {direction:ltr; text-align:left;}
+.hera-auth .hera-auth-card input:focus,.hera-auth .hera-auth-language select:focus-visible {outline:2px solid var(--hera-brand-gold-deep); outline-offset:2px; box-shadow:none;}
+.hera-auth .hera-auth-password { position:relative; }
+.hera-auth .hera-auth-password input {padding-right:46px !important;}
+.hera-auth .hera-auth-reveal {position:absolute; right:6px; top:5px; width:38px; height:38px; display:grid; place-items:center; color:var(--hera-brand-muted); cursor:pointer; background:none; border:0; border-radius:8px;}
+.hera-auth .hera-auth-options { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; margin:4px 0 22px; }
+.hera-auth .hera-auth-remember { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.hera-auth .hera-auth-card input[type=checkbox] { width:17px; height:17px; accent-color:var(--hera-brand-gold-deep); }
+.hera-auth .hera-auth-card a { color:var(--hera-brand-gold-deep); font-weight:700; text-decoration:none; }
+.hera-auth .hera-auth-card a:hover { text-decoration:underline; }
+.hera-auth .hera-auth-primary,.hera-auth .hera-auth-card button[type=submit].btn {display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:48px; height:auto; padding:11px 15px; border:1px solid #121212; border-radius:var(--hera-brand-radius); background:var(--hera-brand-charcoal); color:var(--hera-brand-gold-light); font:inherit; font-size:14px; font-weight:700; white-space:normal; line-height:1.6; cursor:pointer; box-shadow:none;}
+.hera-auth .hera-auth-primary:hover,.hera-auth .hera-auth-card button[type=submit].btn:hover {background:#30271b; color:#fff;}
+.hera-auth .hera-auth-card a.btn {min-height:44px; height:auto; white-space:normal; border:1px solid var(--hera-brand-border); border-radius:var(--hera-brand-radius); background:transparent; color:var(--hera-brand-gold-deep); box-shadow:none; line-height:1.6; text-align:center;}
+.hera-auth .hera-auth-card form > .flex {max-width:none; flex-wrap:wrap;}
+.hera-auth .hera-auth-card form > .flex > * {flex:1 1 100%; width:100%; min-width:0;}
+.hera-auth .hera-auth-card form > label {max-width:none; margin:12px 0; gap:5px;}
+.hera-auth .hera-auth-card .bg-blue-50 {background:#efe2c7;color:var(--hera-brand-gold-deep);}
+.hera-auth .hera-auth-card .text-blue-600 {color:var(--hera-brand-gold-deep);}
+.hera-auth .hera-auth-private { margin:20px 0 0; border-top:1px solid var(--hera-brand-border); padding-top:16px; text-align:center; color:var(--hera-brand-muted); font-size:11px; }
+.hera-auth .hera-auth-footer {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; color:#f0e2c8; padding:16px clamp(20px,4vw,64px); font-size:11px; text-shadow:0 1px 5px #000;}
+.hera-auth :focus-visible {outline:2px solid var(--hera-brand-gold-deep);outline-offset:3px;}
+.hera-auth .hera-auth-header :focus-visible {outline-color:var(--hera-brand-gold-light);}
+@media(max-width:720px){.hera-auth .hera-auth-shell{background-position:70% center;}.hera-auth .hera-auth-stage{justify-content:center;padding:20px 18px 30px;}.hera-auth .hera-auth-card{padding:26px 24px;}.hera-auth .hera-auth-header{padding:18px 20px;}.hera-auth .hera-auth-footer{justify-content:center;text-align:center;}.hera-auth .hera-auth-card h1{font-size:22px;}}
+@media(max-width:360px){.hera-auth .hera-auth-card{padding:20px 17px;}.hera-auth .hera-auth-stage{padding:12px 10px 24px;}.hera-auth .hera-auth-options{font-size:11px;}}

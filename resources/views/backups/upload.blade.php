@@ -1,0 +1,32 @@
+<x-app-layout :title="__('Upload Backup')">
+    <x-show-message-bags />
+    <x-user-guide-link source="management/system/upload-backup/upload-backup.md" />
+
+    <div class="card bg-base-100 ">
+        <div class="card-body">
+            <span class="card-title">{{ __('Upload Backup') }}</span>
+            <form action="{{ route('backups.import') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2 md:col-span-1">
+                        <input type="hidden" name="company_name" value="{{ config('active-company-name') }}">
+                    </div>
+                    <div class="col-span-2 md:col-span-1" x-data="{ fiscalYear: '{{ old('fiscal_year', '') }}' }">
+                        <x-input name="fiscal_year" id="fiscal_year" title="{{ __('Fiscal year') }}"
+                            placeholder="{{ localizeNumber('1405') }}"
+                            x-on:input="fiscalYear = $store.utils.cleanupNumber($event.target.value)"
+                            x-effect="$el.value = $store.utils.localizeNumber($store.utils.cleanupNumber(fiscalYear) || '')" />
+                        <x-input name="fiscal_year" x-bind:value="fiscalYear" hidden />
+                    </div>
+                    <div class="col-span-2 md:col-span-1 w-64 max-w-md">
+                        <x-file-input name="file" title="{{ __('File') }} ({{ __('zip') }})" accept=".zip" />
+                    </div>
+                </div>
+                <div class="card-actions justify-end mt-2 md:mt-0">
+                    <button type="submit" class="btn btn-primary"> {{ __('Upload') }} </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</x-app-layout>

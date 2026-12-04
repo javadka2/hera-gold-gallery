@@ -1,0 +1,111 @@
+/* HERA retail shell. Namespaced: does not change legacy ERP pages. */
+.hera-shell { --hera-bg:#f4f6f9; --hera-surface:#fff; --hera-text:#1e293b; --hera-muted:#64748b; --hera-stroke:#e3e8ef; --hera-primary:#245a79; --hera-primary-soft:#edf5f9; --hera-gold:#b98b45; font-family: Vazirmatn, Tahoma, sans-serif; min-height:100vh; background:var(--hera-bg); color:var(--hera-text); }
+[data-theme="dark"] .hera-shell { --hera-bg:#121b26; --hera-surface:#1b2735; --hera-text:#ecf1f6; --hera-muted:#b4c0ce; --hera-stroke:#344557; --hera-primary:#6db0d5; --hera-primary-soft:#233c4e; --hera-gold:#d7b376; }
+.hera-shell * { box-sizing:border-box; }
+.hera-shell a { text-decoration:none; }
+.hera-frame { min-height:100vh; display:flex; align-items:stretch; }
+.hera-sidebar { width:254px; flex:0 0 254px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; background:#13283a; color:#f7fafc; padding:23px 14px 18px; z-index:35; }
+.hera-brand { display:flex; align-items:center; gap:12px; padding:3px 10px 25px; border-bottom:1px solid #ffffff18; }
+.hera-brand-mark { display:grid; place-items:center; height:43px; width:43px; border-radius:13px; background:#bd985a; color:#172735; font:800 23px/1 Georgia,serif; }
+.hera-brand strong { font:700 19px/1.2 system-ui,sans-serif; letter-spacing:.5px; display:block; direction:ltr; text-align:right; }
+.hera-brand strong span { color:#e9be78; }
+.hera-brand small { display:block; margin-top:6px; color:#a9b9c8; font-size:11px; }
+.hera-nav-heading { color:#93aabe; font-size:11px; padding:22px 15px 12px; }
+.hera-nav { display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+.hera-nav-item { display:flex; align-items:center; min-height:43px; gap:11px; padding:10px 13px; border-radius:10px; color:#dbe6ed; font-size:13px; font-weight:500; transition:background .12s,color .12s; }
+.hera-nav-item > span { font-size:18px; display:inline-flex; justify-content:center; width:23px; color:#a7b9c5; }
+.hera-nav-item small { font-size:10px; margin-right:auto; opacity:.7; }
+.hera-nav-item:hover,.hera-nav-item:focus-visible { background:#ffffff13; color:white; }
+.hera-nav-item.is-active { background:#315066; color:white; box-shadow:inset -3px 0 #e4b56b; }
+.hera-nav-separator { height:1px; margin:13px 12px; background:#ffffff18; }
+.hera-sidebar-bottom { display:flex; align-items:flex-start; gap:9px; padding:15px 10px 2px; border-top:1px solid #ffffff18; margin-top:auto; }
+.hera-test-dot { width:8px; height:8px; border-radius:50%; background:#e4b56b; flex:0 0 8px; margin-top:6px; }
+.hera-sidebar-bottom strong { display:block; font-size:12px; }.hera-sidebar-bottom small { display:block; color:#a8b8c8; font-size:10px; margin-top:4px; }
+.hera-workspace { min-width:0; flex:1; display:flex; flex-direction:column; }
+.hera-topbar { position:sticky; top:0; z-index:20; background:var(--hera-surface); border-bottom:1px solid var(--hera-stroke); height:72px; padding:0 clamp(18px,3vw,46px); display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.hera-topbar-leading, .hera-topbar-actions { display:flex; align-items:center; gap:14px; min-width:0; }
+.hera-topbar-title strong { display:block; font-size:15px; }.hera-topbar-title small { display:block; font-size:11px; margin-top:3px; color:var(--hera-muted); }
+.hera-topbar-actions { color:var(--hera-muted); font-size:12px; }
+.hera-topbar-link { border:1px solid var(--hera-stroke); border-radius:9px; padding:8px 10px; white-space:nowrap; color:var(--hera-text); }
+.hera-topbar-link:hover,.hera-topbar-link:focus-visible { border-color:var(--hera-primary); color:var(--hera-primary); }
+.hera-user { font-weight:600; color:var(--hera-text); white-space:nowrap; }
+.hera-company-switcher { position:relative; }
+.hera-company-switcher summary { list-style:none; cursor:pointer; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--hera-stroke); border-radius:9px; padding:8px 11px; color:var(--hera-text); }
+.hera-company-switcher summary::-webkit-details-marker { display:none; }
+.hera-company-list { position:absolute; top:calc(100% + 8px); left:0; z-index:25; background:var(--hera-surface); min-width:250px; max-height:260px; overflow:auto; box-shadow:0 12px 35px #10203225; border:1px solid var(--hera-stroke); border-radius:10px; padding:7px; }
+.hera-company-list a { display:block; padding:9px; border-radius:7px; color:var(--hera-text); }
+.hera-company-list a:hover { background:var(--hera-primary-soft); }
+.hera-theme-switch { cursor:pointer; color:var(--hera-text); font-size:21px; display:flex; align-items:center; justify-content:center; }
+.hera-theme-switch input { position:absolute; opacity:0; width:1px; height:1px; }
+.hera-theme-switch:focus-within { outline:2px solid var(--hera-primary); border-radius:6px; }
+.hera-content { flex:1; width:min(100%, 1380px); margin:0 auto; padding:clamp(20px,3vw,42px); }
+.hera-footer { text-align:center; color:var(--hera-muted); font-size:11px; padding:17px; }
+.hera-page { display:flex; flex-direction:column; gap:20px; }
+.hera-page-header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.hera-eyebrow { display:block; font-size:11px; font-weight:600; color:var(--hera-primary); margin-bottom:4px; }
+.hera-page-title { font-size:clamp(22px,2.3vw,29px); font-weight:800; letter-spacing:-.4px; line-height:1.5; }
+.hera-page-subtitle { font-size:12px; color:var(--hera-muted); margin-top:5px; }
+.hera-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.hera-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:11px 15px; min-height:41px; border:1px solid var(--hera-stroke); background:var(--hera-surface); color:var(--hera-text); font-size:12px; font-weight:700; cursor:pointer; }
+.hera-btn:hover,.hera-btn:focus-visible { border-color:var(--hera-primary); }
+.hera-btn-primary { background:var(--hera-primary); border-color:var(--hera-primary); color:white; }
+.hera-btn-primary:hover,.hera-btn-primary:focus-visible { filter:brightness(1.09); color:white; }
+[data-theme="dark"] .hera-btn-primary { color:#122535; }
+.hera-btn-small { min-height:31px; padding:5px 9px; font-size:11px; border-radius:7px; }
+.hera-panel { background:var(--hera-surface); border:1px solid var(--hera-stroke); border-radius:16px; box-shadow:0 5px 17px #12243c05; }
+.hera-panel-pad { padding:22px; }
+.hera-panel-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-bottom:16px; }
+.hera-panel-heading h2 { font-size:16px; font-weight:800; }
+.hera-panel-heading p { color:var(--hera-muted); font-size:12px; margin-top:3px; }
+.hera-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; }
+.hera-kpi { padding:20px; display:flex; flex-direction:column; gap:12px; }
+.hera-kpi-label { color:var(--hera-muted); font-size:12px; }
+.hera-kpi-value { display:block; font-size:28px; font-weight:800; line-height:1.25; font-variant-numeric:tabular-nums; }
+.hera-kpi-unit { font-size:12px; font-weight:500; color:var(--hera-muted); }
+.hera-kpi-note { color:var(--hera-muted); font-size:11px; }
+.hera-kpi-top { display:flex; justify-content:space-between; gap:8px; }
+.hera-kpi-icon { background:var(--hera-primary-soft); border-radius:10px; padding:6px 10px; color:var(--hera-primary); font-size:17px; }
+.hera-note { padding:13px 16px; border-radius:12px; line-height:1.9; font-size:12px; border:1px solid #e8d6a8; background:#fff7e7; color:#6f521f; }
+.hera-note strong { font-weight:800; }
+[data-theme="dark"] .hera-note { background:#3d3425; color:#f6dfa5; border-color:#645237; }
+.hera-page-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(245px,1fr); gap:16px; }
+.hera-search-form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.hera-input, .hera-select { border:1px solid var(--hera-stroke); border-radius:9px; padding:10px 12px; min-height:42px; background:var(--hera-surface); color:var(--hera-text); font-size:13px; width:100%; }
+.hera-input:focus,.hera-select:focus { outline:2px solid #70b2d077; outline-offset:1px; }
+.hera-search-form .hera-input { flex:1 1 180px; width:auto; }
+.hera-search-form .hera-select { flex:0 1 170px; }
+.hera-table-wrap { width:100%; overflow-x:auto; }
+.hera-table { width:100%; border-collapse:collapse; text-align:right; white-space:nowrap; font-size:12px; }
+.hera-table th { padding:13px 12px; border-bottom:1px solid var(--hera-stroke); font-weight:600; color:var(--hera-muted); background:var(--hera-bg); }
+.hera-table td { padding:14px 12px; border-bottom:1px solid var(--hera-stroke); }
+.hera-table tr:last-child td { border-bottom:0; }
+.hera-table .hera-primary-cell { font-weight:700; }
+.hera-table .hera-muted { color:var(--hera-muted); }
+.hera-pill { display:inline-block; border-radius:20px; font-size:10px; font-weight:700; padding:5px 9px; background:var(--hera-primary-soft); color:var(--hera-primary); }
+.hera-pill.is-reserved { background:#fff1cd; color:#7c5a17; }.hera-pill.is-sold { background:#eff0f2; color:#596371; }
+.hera-empty { padding:25px; text-align:center; color:var(--hera-muted); font-size:12px; line-height:2; }
+.hera-link { color:var(--hera-primary); font-weight:700; }.hera-link:hover { text-decoration:underline; }
+.hera-pagination { padding-top:14px; }
+.hera-quick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.hera-quick-item { border:1px solid var(--hera-stroke); border-radius:10px; padding:15px 10px; display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; font-weight:700; }
+.hera-quick-item:hover { background:var(--hera-primary-soft); color:var(--hera-primary); }
+.hera-quick-item span { font-size:20px; }
+.hera-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.hera-field { display:flex; flex-direction:column; gap:7px; min-width:0; }
+.hera-field > span { font-size:12px; font-weight:700; }
+.hera-field small { color:var(--hera-muted); font-size:11px; line-height:1.7; }
+.hera-field-full { grid-column:1/-1; }
+.hera-required { color:#b45a3f; }
+.hera-section-title { font-size:15px; font-weight:800; margin-bottom:6px; }
+.hera-section-intro { font-size:11px; color:var(--hera-muted); line-height:1.9; margin-bottom:16px; }
+.hera-divider { height:1px; background:var(--hera-stroke); margin:19px 0; }
+.hera-form-actions { display:flex; gap:10px; justify-content:flex-start; margin-top:20px; flex-wrap:wrap; }
+.hera-errors { border:1px solid #f0bdb6; background:#fff2f0; border-radius:10px; padding:12px 16px; color:#9b3728; font-size:12px; line-height:1.9; }
+.hera-errors ul { list-style:disc; padding-right:18px; }
+.hera-mobile-label { display:none; }
+.hera-nav-toggle { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.hera-overlay,.hera-sidebar-close,.hera-menu-toggle { display:none; }
+@media (max-width:1200px) { .hera-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .hera-page-grid { grid-template-columns:1fr; } }
+@media (max-width:940px) { .hera-sidebar { position:fixed; right:0; top:0; transform:translateX(101%); transition:transform .18s; box-shadow:0 12px 45px #0003; } .hera-nav-toggle:checked ~ .hera-sidebar { transform:translateX(0); } .hera-overlay { display:none; position:fixed; inset:0; background:#0719278c; z-index:30; } .hera-nav-toggle:checked ~ .hera-overlay { display:block; } .hera-sidebar-close { display:block; cursor:pointer; margin-right:auto; font-size:24px; color:white; }.hera-menu-toggle { display:grid; place-items:center; width:37px; height:37px; border-radius:9px; background:var(--hera-bg); cursor:pointer; font-size:17px; }.hera-topbar { padding:0 18px; } }
+@media (max-width:620px) { .hera-kpis { grid-template-columns:1fr 1fr; gap:8px; }.hera-kpi { padding:13px; }.hera-kpi-value { font-size:22px; }.hera-content { padding:15px; }.hera-panel-pad { padding:16px; }.hera-fields { grid-template-columns:1fr; }.hera-topbar-actions .hera-user,.hera-topbar-actions .hera-topbar-link { display:none; }.hera-company-switcher summary { max-width:155px; }.hera-page-title { font-size:21px; }.hera-search-form .hera-select { flex:1 1 150px; } }
+@media (prefers-reduced-motion:reduce) { .hera-sidebar { transition:none; } }

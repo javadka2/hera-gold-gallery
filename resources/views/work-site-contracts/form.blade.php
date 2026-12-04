@@ -1,0 +1,36 @@
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+    <div class="col-span-2 md:col-span-1">
+        <label for="work_site_id" class="label block text-sm font-medium">{{ __('Work Site') }}*</label>
+        <select name="work_site_id" id="work_site_id"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:ring-1 focus:ring-blue-500 focus:border-blue-500" required>
+            <option class="bg-base-100" value="">— {{ __('Select Work Site') }} —</option>
+            @foreach ($workSites as $workSite)
+                <option class="bg-base-100" value="{{ $workSite->id }}" {{ old('work_site_id', $workSiteContract->work_site_id ?? '') == $workSite->id ? 'selected' : '' }}>
+                    {{ $workSite->name }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="col-span-2 md:col-span-1">
+        <x-input name="name" id="name" title="{{ __('Name') }}" :value="old('name', $workSiteContract->name ?? '')" placeholder="{{ __('Contract name') }}" required />
+    </div>
+
+    <div class="col-span-2 md:col-span-1">
+        <x-input name="code" id="code" title="{{ __('Code') }}" :value="old('code', $workSiteContract->code ?? '')" placeholder="{{ __('e.g. C-001') }}" required />
+    </div>
+
+    <div class="col-span-2 md:col-span-1">
+        <x-input name="is_active" value="0" hidden />
+        <x-checkbox name="is_active" id="is_active" :title="__('Active')" value="1" :checked="old('is_active', $workSiteContract->is_active ?? true)" />
+    </div>
+
+    <div class="col-span-2">
+        <label for="description" class="block text-sm font-medium label mb-1">
+            {{ __('Description') }}
+        </label>
+        <textarea name="description" id="description" rows="3"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="{{ __('Optional description') }}">{{ old('description', $workSiteContract->description ?? '') }}</textarea>
+    </div>
+</div>

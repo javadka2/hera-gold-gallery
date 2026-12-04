@@ -1,0 +1,74 @@
+{
+  "app/Domain/Gold/Exact.php": {
+    "before_sha256": "10d9e31a87977ec9f2517198a80fc01d0f2c9f3e6abb7648c51e5c2d63605e5c",
+    "after_sha256": "ef3623872e05404092a55d423ed647520425d1f00ca778c72029360f7f19a013"
+  },
+  "app/Support/Gold/GoldDecimalInput.php": {
+    "before_sha256": null,
+    "after_sha256": "0aa91aab0d36668e26b215f15a4ce0c4a55b9a74b7715497f64872aee65da649"
+  },
+  "app/Services/Gold/GoldPricingService.php": {
+    "before_sha256": "50f0be8cccb6be14d05f568642e1a5ff51a43b18d2795ec845724bad9921d80e",
+    "after_sha256": "e7053319d5165e545d61f0a6feafe8addb0b85c3ab506e4369b4e8dd0fb4f776"
+  },
+  "app/Services/Gold/GoldRetailService.php": {
+    "before_sha256": "15e918aca8ba7e0ed6398d16f39f394dedc32b699f2fdbf3fde0281b7d37c76f",
+    "after_sha256": "2383af59a06fd26fdb1b14af5d12f697be287da645045484c93401be8241b45e"
+  },
+  "app/Http/Controllers/Gold/GoldRetailController.php": {
+    "before_sha256": "26101bd6993f7d2b42616f6a56b0f16a1adc3edca865562892b2b7fc3938d1c1",
+    "after_sha256": "aeb9c6f29d9bb6da5d5f207fa517f09750558591011a41c5bc30185bca519152"
+  },
+  "app/Http/Controllers/Gold/GoldSettingsController.php": {
+    "before_sha256": "7d9b8cb26223822467d64d52023cbfe050c83fe78fccfa27317fb0f89b891cc8",
+    "after_sha256": "235f9bec9f09ed71cc225d23c1280a953ce26560f702d95addb08ef34b7146f8"
+  },
+  "app/Models/Gold/GoldPiece.php": {
+    "before_sha256": "d9772fc961ccd0d1055005ea4ce0f891bf80e1cf634c47840caaee4f32af5c10",
+    "after_sha256": "671b5440c0f481c71ccc6b606267e44bb111aa8ea6babc4d83497cf23d82ad4b"
+  },
+  "app/Models/Gold/GoldPieceCategory.php": {
+    "before_sha256": null,
+    "after_sha256": "8ceff6fa6f60e513e1a6b5e38570d4b5906eb0bf7eeba381a3ab3168a446d790"
+  },
+  "database/migrations/2026_12_03_000001_add_gold_piece_categories_and_fee_percent.php": {
+    "before_sha256": null,
+    "after_sha256": "4edade1b24d59eb60f5d2bcda42317cbf29ce8246f099fc0369b15f7c2688d76"
+  },
+  "resources/views/gold/receive.blade.php": {
+    "before_sha256": "2756cce8441aef35f418959a462ae90e1de6b4141a81fc515eb619de17baba71",
+    "after_sha256": "8fb45c9b0e3ba6a945f58b320d673727a12303ab018b933f295825a82699ca4a"
+  },
+  "resources/views/gold/index.blade.php": {
+    "before_sha256": "509961b8138ce0737e3f45dab734cf1ec03d31b52dc0905b660d1b6e7fb03bee",
+    "after_sha256": "25ed0f46d17c48588d296c5d49e48a33bc167be96cd8a3c7d3131a1d08eae91f"
+  },
+  "resources/views/gold/sale.blade.php": {
+    "before_sha256": "19cc8d0f7239aec91094fc10f39358ea73dd98edaaf566ba770a1bedf8afcbb7",
+    "after_sha256": "2798cb74cf47696e3906651094b2283ba3287a910da83247c3903eac7835f7c6"
+  },
+  "resources/views/gold/show.blade.php": {
+    "before_sha256": "77f6c7b24141a045eb022a97f3db9bfb0328086bead6023b443e477b3d386ed2",
+    "after_sha256": "8999fe6d005ed150abc49986661a62c7d253dfdfb57ff7870089a8bf1ffd6760"
+  },
+  "resources/views/gold/settings.blade.php": {
+    "before_sha256": "ea941a478548d21bfb0b166db1677830e1b8fa4018656af617351eaa5fa42120",
+    "after_sha256": "7daf23bbb7e0dd7c32da493605eef3f18b706dd897df734341c5e91e7d2ae53f"
+  },
+  "resources/css/gold-retail.css": {
+    "before_sha256": "d67838fde5a926ff359f8720b63fd257beac2c8340146bf22db5389977282132",
+    "after_sha256": "13267ba32e38e06132b49807bf70963064e2dad60f3c2088777b70eea5e934fe"
+  },
+  "tests/Unit/Gold/ExactPricingTest.php": {
+    "before_sha256": "d8cff8c643904a2a20e08f0c3e3ecb02d5f145532f3a355b723e79f9c9010303",
+    "after_sha256": "b604815cfac165644e4df21a98bf6ee7dc5c63887c1b32e0911ff60d7efdfd53"
+  },
+  "tests/Feature/Gold/GoldRetailPostingTest.php": {
+    "before_sha256": "fb01377bc82b6d547879e272a93354be7624f5ca55845dac25cce87f6ce92dcc",
+    "after_sha256": "9b272692e3c773f6fec6c1edce5b5fb478caaa68c95d853e3096b038fc761325"
+  },
+  "docs/HERA-ROADMAP.md": {
+    "before_sha256": null,
+    "after_sha256": "e57e326aaee7229933b5a4702ab7962d3fe93132dfd749aef391342f90968036"
+  }
+}

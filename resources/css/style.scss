@@ -1,0 +1,64 @@
+
+body{
+    font-family: Vazirmatn, sans-serif;
+    direction: rtl;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+
+}
+li a:hover , li summary:hover{
+@apply rounded-xl;
+}
+
+input[type="text"] ,input[type="tel"] ,input[type="number"] ,input[type="url"] ,input[type="email"]{
+    @apply rounded-md;
+    @apply shadow-sm;
+}
+input[type="text"]:focus,
+select:focus,
+textarea:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+.prefix:focus,
+input[type="url"]:focus,
+input[type="email"]:focus {
+    @apply rounded-md;
+    @apply shadow-sm;
+    outline: none;
+    border-color: var(--freeamir-control-focus-color, rgb(15 23 42 / 0.42));
+    box-shadow: 0 0 0 2px var(--freeamir-control-focus-shadow, rgb(15 23 42 / 0.08));
+}
+.prefix-input:focus{
+    border-color: transparent !important;
+    box-shadow: none !important;
+
+}
+.deactivated-transaction-row input, .deactivated-transaction-row select {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.transaction:not(.deactivated-transaction-row) .removeTransaction {
+    display: inline-block;
+}
+
+/* .transaction:not(.deactivated-transaction-row) .transaction-count {
+    display: none;
+} */
+
+.transaction.deactivated-transaction-row .removeTransaction {
+    display: none;
+}
+.transaction.deactivated-transaction-row:hover .removeTransaction {
+    cursor: pointer;
+    display: inline-block;
+}
+.transaction.deactivated-transaction-row:hover .transaction-count {
+    display: none;
+}
+
+.transaction.deactivated-transaction-row .transaction-count {
+    display: inline-block;
+}

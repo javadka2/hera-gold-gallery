@@ -1,0 +1,1424 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Unit\Gold\ExactPricingTest
+  ✓ thousandth of gram is preserved                                                               0.01s  
+  ✓ equivalent weight uses fineness without float
+  ✓ base gold is exempt and only fees profit commission are taxed
+  ✓ no fee has zero vat
+  ✓ rial rounding is half up
+  ✓ fees and commission are separate
+  ✓ invalid precision is rejected
+  ✓ scientific notation is rejected
+  ✓ persian digits are rejected until explicitly normalized
+  ✓ negative weights are rejected
+  ✓ stone bearing piece is blocked
+
+   PASS  Tests\Unit\Gold\GoldRialInputTest
+  ✓ valid numerals become plain ascii integers with data set "ascii"
+  ✓ valid numerals become plain ascii integers with data set "persian"
+  ✓ valid numerals become plain ascii integers with data set "arabic"
+  ✓ valid numerals become plain ascii integers with data set "english grouped"
+  ✓ valid numerals become plain ascii integers with data set "persian grouped"
+  ✓ valid numerals become plain ascii integers with data set "mixed grouped"
+  ✓ valid numerals become plain ascii integers with data set "zero"
+  ✓ valid numerals become plain ascii integers with data set "whitespace"
+  ✓ ambiguous values are not silently changed with data set "bad grouping"
+  ✓ ambiguous values are not silently changed with data set "decimal"
+  ✓ ambiguous values are not silently changed with data set "negative"
+  ✓ ambiguous values are not silently changed with data set "scientific"
+  ✓ ambiguous values are not silently changed with data set "currency suffix"
+  ✓ ambiguous values are not silently changed with data set "inner space"
+  ✓ ambiguous values are not silently changed with data set "decimal comma ambiguity"
+  ✓ ambiguous values are not silently changed with data set "double separator"
+
+   PASS  Tests\Unit\HomeServiceLabelTest
+  ✓ management dashboard formats english month and day labels                                     0.22s  
+
+   PASS  Tests\Feature\AccountingFiscalYearScopeTest
+  ✓ two years of one business and another business have separate records and balanced reports     0.96s  
+  ✓ posting rejects a subject from another fiscal year                                            0.05s  
+
+   PASS  Tests\Feature\ActivityLogTest
+  ✓ activity log page is limited to super admin panel users                                       0.11s  
+  ✓ application model changes are recorded with actor context and without secrets                 0.05s  
+  ✓ successful write requests are recorded with sensitive input redacted                          0.04s  
+  ✓ large json upload is logged as metadata after its temporary file is removed                   0.05s  
+  ✓ nested uploaded files are logged as metadata                                                  0.06s  
+  ✓ a write request stores all changed models in one database row                                 0.05s  
+  ✓ activity log listing does not load request model snapshots                                    0.04s  
+  ✓ request activity details are fetched on demand                                                0.05s  
+  ✓ model activity details are fetched on demand                                                  0.05s  
+  ✓ a write request only keeps attributes that really changed                                     0.04s  
+  ✓ document delete request records the document and every transaction                            0.06s  
+  ✓ subject transfer request records every updated transaction                                    0.05s  
+  ✓ failed write request discards buffered model changes                                          0.05s  
+  ✓ activity log can be filtered by action company and date                                       0.09s  
+  ✓ activity log is paginated                                                                     0.07s  
+  ✓ request and its model change are shown as one activity                                        0.07s  
+  ✓ store activity keeps request details and renders created fields as changes                    0.07s  
+  ✓ model event with no real changes is not recorded                                              0.04s  
+  ✓ numbered models do not show the database id in the activity header                            0.05s  
+  ✓ request and all of its model events are shown as one activity                                 0.07s  
+  ✓ merged changes identify their affected model                                                  0.07s  
+  ✓ request and model events are merged before pagination                                         0.08s  
+  ✓ unrelated request and model rows are not merged                                               0.06s  
+  ✓ activity details have responsive mobile and desktop change layouts                            0.06s  
+  ✓ activity logging can be changed from management settings                                      0.09s  
+  ✓ management dashboard exposes activity kpis without recent activity panel                      1.51s  
+  ✓ initial migration creates the final schema and renames the config key                         0.05s  
+  ✓ impersonated activity is attributed to the real user                                          0.06s  
+  ✓ impersonator is loaded at most once when a request triggers multiple model events             0.05s  
+  ✓ actor cache is reset between requests                                                         0.05s  
+
+   PASS  Tests\Feature\ApiTest
+  ✓ api requires api access permission for token requests                                         0.08s  
+  ✓ token must have route permission even when user has it                                        0.07s  
+  ✓ employee api lists ids and creates employee                                                   0.07s  
+  ✓ attendance api accepts batch and filters by period                                            0.07s  
+  ✓ company scoped api requires company path parameter                                            0.07s  
+  ✓ company scoped api rejects invalid company path parameter                                     0.06s  
+  ✓ company scoped api rejects unattached company id                                              0.06s  
+  ✓ api lists available companies                                                                 0.07s  
+  ✓ api companies requires user permission and token ability                                      0.06s  
+  ✓ attendance batch rolls back when one insert fails
+  ✓ document api creates document and attaches file                                               0.11s  
+
+   PASS  Tests\Feature\ApiTokenTest
+  ✓ user can open create token page                                                               0.08s  
+  ✓ user can create token only from own permissions                                               0.10s  
+  ✓ user can create token from api permissions granted by wildcard                                0.08s  
+  ✓ super admin can create token from available api permissions without synced permissions        0.08s  
+
+   PASS  Tests\Feature\AttendanceLogTest
+  ✓ index lists attendance logs                                                                   0.10s  
+  ✓ index filters by employee                                                                     0.08s  
+  ✓ index filters by date range                                                                   0.07s  
+  ✓ index filters by is manual                                                                    0.07s  
+  ✓ user with any hr permission can view another employees attendance log                         0.09s  
+  ✓ attendance manager can view another employees attendance log                                  0.10s  
+  ✓ employee cannot view another employees attendance log                                         0.09s  
+  ✓ employee can view their own attendance log                                                    0.10s  
+  ✓ create returns 200                                                                            0.09s  
+  ✓ store creates an attendance log and redirects                                                 0.08s  
+  ✓ store validates required fields                                                               0.08s  
+  ✓ store rejects invalid date                                                                    0.07s  
+  ✓ store rejects exit time before entry time                                                     0.06s  
+  ✓ store rejects nonexistent employee                                                            0.06s  
+  ✓ store allows null entry and exit times                                                        0.07s  
+  ✓ edit returns 200                                                                              0.09s  
+  ✓ update modifies log and redirects                                                             0.07s  
+  ✓ update converts changed jalali date to gregorian for storage                                  0.07s  
+  ✓ update keeps changed jalali date as old input when validation fails                           0.07s  
+  ✓ update validates required fields                                                              0.07s  
+  ✓ destroy deletes log and redirects                                                             0.07s  
+  ✓ unauthenticated user is redirected to login                                                   0.06s  
+  ✓ import recalculates each created attendance log                                               0.07s  
+  ✓ bulk create returns 200                                                                       0.08s  
+  ✓ bulk search employee returns only matching active employees                                   0.07s  
+  ✓ bulk store creates logs for each selected employee                                            0.25s  
+  ✓ bulk store only creates for selected employees                                                0.18s  
+  ✓ bulk store overwrites existing log with shift times when override enabled                     0.17s  
+  ✓ bulk store keeps existing log when override disabled                                          0.19s  
+  ✓ bulk create lists only active employees                                                       0.10s  
+  ✓ bulk store rejects inactive employee id                                                       0.07s  
+  ✓ bulk store creates one log per workday for the whole window                                   0.15s  
+  ✓ bulk store without override keeps existing and fills missing days                             0.15s  
+  ✓ bulk store with override overwrites existing and creates missing days                         0.17s  
+  ✓ bulk store applies independently per employee with override                                   0.24s  
+  ✓ bulk store skips fridays                                                                      0.15s  
+  ✓ bulk store skips public holidays                                                              0.15s  
+  ✓ bulk store skips thursday when shift is holiday                                               0.14s  
+  ✓ bulk store creates thursday log when shift is full day                                        0.15s  
+  ✓ bulk store uses thursday exit time for half day                                               0.16s  
+  ✓ bulk store uses shift times for entry and exit                                                0.15s  
+  ✓ bulk store validates employee ids required                                                    0.06s  
+  ✓ bulk store validates start date required                                                      0.07s  
+  ✓ bulk store validates duration range                                                           0.06s  
+  ✓ bulk store rejects nonexistent employee id                                                    0.06s  
+  ✓ import fills missing times in ignore mode                                                     0.07s  
+  ✓ import fills times for log created by approved hourly leave                                   0.07s  
+  ✓ import calculates times correctly with late entry overtime and hourly leave after shift       0.11s  
+  ✓ recalculation applies hourly leave at shift start without delay or early leave                0.07s  
+  ✓ recalculation applies hourly leave until entry and calculates overtime                        0.07s  
+  ✓ hourly leave before entry uses remaining float without early leave                            0.07s  
+  ✓ hourly leave within shift with float calculates paid leave and no delay                       0.08s  
+  ✓ hourly leave at shift start with overtime calculation                                         0.07s  
+  ✓ hourly leave with float covers delay without overtime                                         0.07s  
+  ✓ recalculate hourly leave before entry uses remaining float without early leave                0.07s  
+  ✓ recalculate hourly leave within shift calculates paid leave and no delay                      0.07s  
+  ✓ recalculate hourly leave at shift start calculates overtime                                   0.07s  
+  ✓ recalculate hourly leave with float covers delay without overtime                             0.07s  
+  ✓ recalculate hourly leave after shift start calculates overtime                                0.07s  
+  ✓ recalculate hourly leave from shift start calculates overtime                                 0.07s  
+  ✓ attendance service recalculates hourly leave from shift start with overtime                   0.06s  
+
+   PASS  Tests\Feature\AttendanceServiceCalculationTest
+  ✓ shift work minutes with break                                                                 0.07s  
+  ✓ two employees different shifts independent calculations                                       0.06s  
+  ✓ friday with remote work should be recorded                                                    0.05s  
+  ✓ auto overtime is capped by work shift limit                                                   0.06s  
+  ✓ approved and auto overtime can be combined on same day                                        0.05s  
+  ✓ remote work above shift generates auto overtime when enabled                                  0.05s  
+  ✓ overtime above approved and auto cap is discarded                                             0.05s  
+  ✓ store calculates automatic overtime with leave coverage                                       0.05s  
+  ✓ logs are linked to monthly attendance record                                                  0.05s  
+  ✓ friday with partial remote work                                                               0.05s  
+  ✓ friday with mission should be recorded                                                        0.05s  
+  ✓ friday with mission spanning multiple days                                                    0.06s  
+  ✓ holiday with remote work should be recorded                                                   0.05s  
+  ✓ thursday holiday with mission should be recorded                                              0.05s  
+  ✓ hourly leave and hourly mission both recorded                                                 0.05s  
+  ✓ hourly leave and mission full day coverage                                                    0.05s  
+  ✓ partial remote work with overtime both recorded                                               0.05s  
+  ✓ full remote work with overtime                                                                0.05s  
+  ✓ daily leave and daily mission conflict resolution                                             0.06s  
+  ✓ friday with remote work and overtime                                                          0.05s  
+  ✓ holiday with multiple conditions                                                              0.05s  
+  ✓ hourly leave mission and overtime combination                                                 0.05s  
+  ✓ mission spanning thursday holiday and friday                                                  0.06s  
+  ✓ complex week with multiple special conditions                                                 0.07s  
+  ✓ early checkin before shift start counts as auto overtime                                      0.05s  
+  ✓ early checkin and late checkout combine as overtime                                           0.05s  
+  ✓ early checkin auto overtime is capped by shift limit                                          0.05s  
+  ✓ late checkin with leave coverage and late checkout                                            0.05s  
+  ✓ recalculate updates existing record                                                           0.06s  
+  ✓ remote only with late start produces delay                                                    0.05s  
+  ✓ remote only with early end produces early leave                                               0.05s  
+  ✓ remote past shift end generates auto overtime                                                 0.05s  
+  ✓ partial overlap office and remote deduplicates worked and early leave                         0.05s  
+  ✓ remote fully contains office deduplicates worked                                              0.05s  
+  ✓ identical office and remote windows deduplicates fully                                        0.05s  
+  ✓ office and remote merged calculation                                                          0.06s  
+  ✓ mid shift hourly leave is excluded from worked                                                0.05s  
+  ✓ full day without leave records full worked                                                    0.05s  
+  ✓ mid shift leave with delay keeps delay                                                        0.05s  
+  ✓ mid shift leave with early leave keeps early leave                                            0.05s  
+  ✓ edge leave at start still absorbs delay and keeps worked                                      0.05s  
+  ✓ mid shift leave with overtime                                                                 0.05s  
+  ✓ mid shift mission is excluded from worked                                                     0.05s  
+  ✓ mid shift leave monthly totals                                                                0.05s  
+  ✓ early arrival generates auto overtime with mid shift leave                                    0.05s  
+  ✓ early arrival and late departure auto overtime capped with mid shift leave                    0.05s  
+
+   PASS  Tests\Feature\AuthLifecycleTest
+  ✓ admin is limited to its companies and maintainer pages are forbidden                          0.18s  
+  ✓ role and permission pages are not available in the workspace                                  0.06s  
+  ✓ platform management routes use the management prefix                                          0.04s  
+  ✓ platform admin can change language from the management header                                 0.10s  
+  ✓ platform admin can switch between management and current workspace                            0.17s  
+  ✓ super admin is hidden from workspace users but visible in management users                    0.07s  
+  ✓ super admin dashboard links users and uses edit actions                                       0.09s  
+  ✓ super admin dashboard exposes managerial statistics and trends                                0.07s  
+  ✓ super admin dashboard shows usage depth and role chart data                                   0.08s  
+  ✓ user show displays profile roles company and account timestamps                               0.06s  
+  ✓ user show requires super admin panel access                                                   0.07s  
+  ✓ user show displays pending and empty assignment states                                        0.06s  
+  ✓ super admin can verify an unverified user from another company                                0.05s  
+  ✓ non super admin cannot verify another user                                                    0.05s  
+  ✓ super admin can assign super admin and inherited admin roles                                  0.09s  
+  ✓ platform permission without super admin role cannot view or assign super admin                0.10s  
+  ✓ verified user with a company can login with a normalized email                                0.05s  
+  ✓ login form displays a remember me checkbox                                                    0.04s  
+  ✓ user can be remembered after login                                                            0.05s  
+  ✓ user is not remembered when the option is not selected                                        0.04s  
+  ✓ remember cookie restores authentication without the original session                          0.07s  
+  ✓ verified user without a company is redirected to company creation after login                 0.04s  
+  ✓ unverified user is redirected to verification after login                                     0.04s  
+  ✓ global setting can disable verification for login                                             0.06s  
+  ✓ verification notice remains available when verification is disabled                           0.05s  
+  ✓ user can resend verification when verification is disabled                                    0.06s  
+  ✓ login rejects invalid credentials                                                             0.25s  
+  ✓ authenticated user can logout                                                                 0.04s  
+  ✓ user can register and receives a verification email                                           0.05s  
+  ✓ disabling registration blocks signup and disables email verification                          0.05s  
+  ✓ registration sends optional verification email when verification is disabled                  0.06s  
+  ✓ unverified user is not treated as verified when verification is enabled                       0.04s  
+  ✓ user model sends verification notification when enforcement is disabled                       0.04s  
+  ✓ registration rejects duplicate email and unconfirmed password                                 0.05s  
+  ✓ verified new user can create a company with default data and admin permissions                1.44s  
+  ✓ company registration bootstraps missing admin permissions                                     1.46s  
+  ✓ user can request a password reset email and reset their password                              0.30s  
+  ✓ password reset request rejects an unknown email                                               0.25s  
+  ✓ invalid password reset token does not change password                                         0.25s  
+  ✓ verification email contains a working signed link                                             0.06s  
+  ✓ verification email contains a working six digit otp                                           0.05s  
+  ✓ verification otp uses the configured expiration time                                          0.04s  
+  ✓ incorrect unexpired verification otp is rejected                                              0.05s  
+  ✓ verification otp accepts persian digits                                                       0.05s  
+  ✓ verification otp must contain exactly six digits                                              0.06s  
+  ✓ verification otp rejects non string input without an error                                    0.05s  
+  ✓ verification otp is rejected when no code has been issued                                     0.04s  
+  ✓ verification otp is rejected when hash is missing but expiration is in the future             0.04s  
+  ✓ invalid or expired verification otp is rejected                                               0.04s  
+  ✓ verification rejects a validly signed link with the wrong hash                                0.05s  
+
+   PASS  Tests\Feature\BackupControllerTest
+  ✓ create preselects current fiscal year                                                         0.10s  
+  ✓ create lists only companies accessible to user                                                0.07s  
+  ✓ export rejects company not accessible to user                                                 0.07s  
+  ✓ document files size rejects company not accessible to user                                    0.06s  
+  ✓ export downloads zip with json backup contents                                                0.13s  
+  ✓ cheques and histories are exported and restored with remapped relations                       0.10s  
+  ✓ sayad number can be reused in another company only                                            0.05s  
+  ✓ import uploads zip and creates new company                                                    0.08s  
+  ✓ import shows all invoice errors with source identifiers and rolls back                        0.09s  
+  ✓ import rejects invalid json inside zip upload                                                 0.10s  
+  ✓ import rejects zip upload without json file                                                   0.09s  
+  ✓ import rejects empty json                                                                     0.09s  
+  ✓ invoices are imported when documents section is absent                                        0.07s  
+  ✓ import assigns ancillary costs to the new company                                             0.08s  
+  ✓ document relation sync ignores active company scope                                           0.06s  
+  ✓ export filename replaces spaces with hyphens                                                  0.07s  
+  ✓ document files size endpoint returns size in mb                                               0.08s  
+  ✓ export embeds document file base64 in json when section selected                              0.08s  
+  ✓ export document file metadata is complete                                                     0.08s  
+  ✓ import restores document files from embedded base64                                           0.10s  
+  ✓ import checksum mismatch throws exception                                                     0.07s  
+  ✓ import base64 checksum validates on correct hash                                              0.08s  
+  ✓ export and import large file roundtrip                                                        0.08s  
+  ✓ export documents section without document files section omits base64                          0.08s  
+  ✓ export skips document file missing from storage gracefully                                    0.07s  
+  ✓ export multiple document files all get embedded                                               0.08s  
+  ✓ import skips document file entry without base64 content                                       0.05s  
+  ✓ import multiple document files all restored                                                   0.07s  
+  ✓ import invalid base64 throws exception                                                        0.06s  
+  ✓ export excludes document files when only document files selected                              0.07s  
+  ✓ export strips document files but keeps other sections when documents missing                  0.07s  
+  ✓ import skips document files when documents section absent from payload                        0.06s  
+  ✓ import endpoint skips document files when documents not in backup                             0.08s  
+  ✓ deleting document file removes storage file                                                   0.06s  
+  ✓ deleting document removes all document files and storage files                                0.06s  
+  ✓ employees section export includes organization units                                          0.05s  
+  ✓ organization unit ids are remapped on employee import                                         0.06s  
+  ✓ organization unit parent child hierarchy preserved on import                                  0.06s  
+  ✓ employee with null organization unit imports with null                                        0.05s  
+  ✓ full export import roundtrip preserves organization unit assignment                           0.06s  
+  ✓ payrolls section export includes status histories                                             0.06s  
+  ✓ payrolls section export includes no status histories when there are none                      0.05s  
+  ✓ payroll status history payroll ids are remapped on import                                     0.06s  
+  ✓ payroll status history with unknown payroll id is skipped gracefully                          0.06s  
+  ✓ multiple payroll status histories are all imported with correct mapping                       0.06s  
+
+   PASS  Tests\Feature\BeginningInventoryTest
+  ✓ pending beginning inventory does not change stock or cost                                     0.09s  
+  ✓ approval creates a balanced document with the configured subject and unapproval reverses it   0.10s  
+  ✓ approved beginning inventory updates each warehouse cost independently                        0.10s  
+  ✓ backdated beginning inventory added after buys and a sale uses the current cost flow per war… 0.18s  
+  ✓ later buy with equal number uses approved beginning inventory snapshot                        0.12s  
+  ✓ later buy with lower number uses approved beginning inventory snapshot                        0.11s  
+  ✓ approved beginning inventory cannot be unapproved after a later approved buy with equal numb… 0.11s  
+  ✓ editing an approved beginning inventory reverses old values and approves replacement          0.12s  
+  ✓ approval requires the beginning inventory subject config                                      0.08s  
+  ✓ migration adds the beginning inventory config for existing companies                          0.06s  
+  ✓ recalculation only includes approved beginning inventory                                      0.09s  
+  ✓ only one beginning inventory record is allowed per warehouse                                  0.06s  
+  ✓ form accepts product lines without customer document discount or vat                          0.06s  
+  ✓ invoice type tampering is rejected on update                                                  0.09s  
+  ✓ show page has status actions and no purchase only sections                                    0.08s  
+  ✓ index page has beginning inventory status action                                              0.12s  
+  ✓ approved beginning inventory cannot be deleted                                                0.10s  
+
+   PASS  Tests\Feature\COGSCalculationTest
+  ✓ single purchase sets initial average cost                                                     0.12s  
+  ✓ sales do not change average cost                                                              0.16s  
+  ✓ ancillary cost updates average cost                                                           0.13s  
+  ✓ ancillary cost on later purchase uses historical cost for existing stock and sale document    0.20s  
+  ✓ unapproved invoice does not affect inventory                                                  0.08s  
+  ✓ unapproving buy invoice reverses inventory and recalculates average cost                      0.14s  
+  ✓ unapproving sell invoice restores inventory and average cost                                  0.14s  
+  ✓ unapproving ancillary cost reverses average cost adjustment                                   0.14s  
+  ✓ editing buy invoice quantity recalculates average cost                                        0.15s  
+  ✓ editing sell invoice maintains cogs integrity                                                 0.17s  
+  ✓ buy sell rebuy maintains accurate average cost                                                0.20s  
+  ✓ unapproving middle transaction recalculates subsequent averages                               0.21s  
+  ✓ editing invoice with ancillary costs maintains cost allocation                                0.17s  
+  ✓ multiple purchases calculate average cost and buy item cog after                              0.13s  
+  ✓ multiple sales keep average cost and set cog after from current average                       0.17s  
+  ✓ sell approval repopulates missing cog after on invoice items                                  0.13s  
+  ✓ return sell partial and full returns keep average consistent and restore quantity             0.19s  
+  ✓ return sell cog calculation uses same weighted average logic as buy                           0.16s  
+  ✓ return buy partial and full returns reduce inventory without changing average cost            0.17s  
+  ✓ mixed buy sell and return sequence keeps expected average and item cogs                       0.25s  
+
+   PASS  Tests\Feature\ChequeManagementTest
+  ✓ received cheque posts balanced registration deposit and clearance documents                   0.10s  
+  ✓ cheque postings use configured subjects instead of fixed codes                                0.09s  
+  ✓ revert is rejected when history model has no reversal fields                                  0.08s  
+  ✓ received cheque can be endorsed to vendor as a cheque payment                                 0.07s  
+  ✓ account side subject must belong to cheque company                                            0.06s  
+  ✓ issued cheque posts documents payable then clears through bank payment                        0.07s  
+  ✓ payable cheque can optionally belong to a chequebook                                          0.08s  
+  ✓ chequebook leaf allocation is sequential and rejects exhaustion                               0.09s  
+  ✓ receivable cheque cannot belong to a chequebook                                               0.06s  
+  ✓ guarantee cheque is off balance until executed                                                0.07s  
+  ✓ invalid lifecycle transition is rejected                                                      0.06s  
+  ✓ http validation requires exactly sixteen sayad digits                                         0.06s  
+  ✓ http cheque dates accept jalali input store gregorian and render jalali                       0.10s  
+  ✓ http cheque validation rejects invalid jalali date                                            0.05s  
+  ✓ http receivable cheque excludes chequebook input                                              0.07s  
+  ✓ cheque classifications use regular integer columns                                            0.05s  
+  ✓ cheque translations are loaded from json catalogs                                             0.05s  
+  ✓ cheque validation messages use sentence translation keys                                      0.05s  
+  ✓ untransacted cheque can be updated and its accounting document is rebuilt                     0.08s  
+  ✓ cheque cannot be updated after a lifecycle action                                             0.07s  
+  ✓ deleting cheque removes its payments history and accounting documents                         0.10s  
+  ✓ sell invoice is paid by received cheque without duplicate accounting document                 0.07s  
+  ✓ deleting invoice cheque payment removes cheque and accounting document                        0.08s  
+  ✓ buy invoice is paid by issued cheque                                                          0.07s  
+  ✓ invoice cheque overpayment rolls back cheque and payment                                      0.06s  
+  ✓ updating invoice cheque rebuilds payment document and invoice balance                         0.09s  
+  ✓ deleting invoice cheque payment removes all cheque records and restores invoice status        0.08s  
+  ✓ invoice show can register a cheque payment through http                                       0.12s  
+  ✓ invoice cheque modal has stable date fields and cheque number                                 0.10s  
+  ✓ buy invoice can be paid with a cheque from an optional chequebook                             0.11s  
+  ✓ deleting invoice removes its cheque payment histories and accounting documents                0.09s  
+  ✓ cheque management pages render                                                                0.14s  
+  ✓ chequebook crud routes and deletion preserve associated cheques                               0.12s  
+  ✓ chequebook index applies supported filters                                                    0.07s  
+  ✓ cheque index renders and applies all supported filters                                        0.10s  
+  ✓ cheque form renders constraints and conditional bank account controls                         0.07s  
+  ✓ customer show lists original and endorsed cheques only                                        0.11s  
+
+   PASS  Tests\Feature\CommercialLedgerTest
+  ✓ index contains history grid and all generation options                                        0.10s  
+  ✓ ledger types use numeric values and accounting level terms                                    0.05s  
+  ✓ csv generation persists history and exports standard columns                                  0.07s  
+  ✓ csv preserves fractional document numbers without decimal padding                             0.07s  
+  ✓ xlsx is rtl styled and amount cells are numeric                                               0.09s  
+  ✓ all ledger types group transactions at general or subsidiary level                            0.08s  
+  ✓ preview download delete and company scope are enforced                                        0.11s  
+  ✓ generation rejects invalid or reversed jalali dates                                           0.07s  
+  ✓ generation rejects unbalanced documents before writing a file                                 0.06s  
+
+   PASS  Tests\Feature\CompanyAccessTest
+  ✓ create form lists only companies accessible to user                                           0.08s  
+  ✓ super admin without a source company can create their first company                           1.45s  
+  ✓ company index shows create button to super admin without companies                            0.07s  
+  ✓ company index hides first company button after super admin has a company                      0.06s  
+  ✓ closed fiscal year has an enabled link to the closing wizard                                  0.08s  
+  ✓ user can delete an accessible company                                                         0.07s  
+  ✓ storage cleanup error does not prevent company deletion                                       0.07s  
+  ✓ company deletion shows validation exception                                                   0.05s  
+  ✓ store rejects inaccessible source company                                                     0.05s  
+  ✓ store accepts accessible source company during validation                                     0.06s  
+  ✓ store copies bank accounts with same iban into new company                                    1.32s  
+
+   PASS  Tests\Feature\CompanyOverviewServiceTest
+  ✓ warehouse chart excludes items outside the fiscal year                                        0.07s  
+  ✓ warehouse chart uses latest product snapshot per month                                        0.07s  
+  ✓ sell amount per products uses only approved sales                                             0.07s  
+  ✓ sell amount per products groups values beyond top five                                        0.13s  
+  ✓ buy amount per products uses only approved purchases                                          0.07s  
+  ✓ popular products rank approved sales by quantity                                              0.08s  
+  ✓ total buy amount uses only approved or settled purchases                                      0.05s  
+  ✓ monthly product stat places and aggregates transactions                                       0.08s  
+  ✓ monthly product stat excludes transactions outside fiscal year                                0.07s  
+  ✓ balance response uses final running balance and expected shape                                0.06s  
+  ✓ balance response can invert chart values                                                      0.05s  
+  ✓ total warehouse value sums inventory subject balances                                         0.08s  
+  ✓ profit and loss can be limited to a date interval                                             0.05s  
+
+   PASS  Tests\Feature\CompanyScopedSeedersTest
+  ✓ subjects and configs are seeded equally for a specific company                                0.13s  
+  ✓ specific company parent and config references are company scoped                              0.10s  
+  ✓ payroll config uses payroll key and translation                                               0.05s  
+  ✓ profit and loss subjects and seeded group children use their normal balance types             0.06s  
+
+   PASS  Tests\Feature\ConfigControllerTest
+  ✓ index lists supported settings without unused cash setting                                    0.07s  
+  ✓ edit rejects unused config key without creating it                                            0.05s  
+  ✓ update rejects unused config key                                                              0.05s  
+  ✓ migration removes stored cash config without removing cash book                               0.05s  
+  ✓ migration renames stored wage config to payroll                                               0.05s  
+  ✓ edit still accepts every supported config key                                                 0.32s  
+  ✓ edit keeps moved subject search results in the selector scope                                 0.06s  
+
+   PASS  Tests\Feature\ContextualUserGuideTest
+  ✓ user guide component builds a public html url with accessible new tab attributes              0.05s  
+  ✓ user guide component uses the english counterpart for english locale                          0.04s  
+  ✓ financial report pages reference their contextual user guides                                 0.04s  
+  ✓ warehouse pages reference their split contextual user guides                                  0.04s  
+  ✓ company and fiscal year pages show the contextual user guide                                  0.12s  
+  ✓ management company list and first company form show the same user guide                       0.07s  
+  ✓ moadian setup and history views link to the bilingual guide                                   0.04s  
+
+   PASS  Tests\Feature\CostIncomeDashboardTest
+  ✓ user with permission can view dashboard                                                       0.09s  
+  ✓ budget editor sees bulk forecast modal with current and future months selected                0.09s  
+  ✓ bulk forecast editor is hidden when subject search permission is missing                      0.08s  
+  ✓ chart uses the same monthly budget totals for actual and historical forecast values           0.09s  
+  ✓ dashboard calculates full year forecasted profit and completion                               0.11s  
+  ✓ missing document months use the configured english list separators                            0.09s  
+  ✓ user without permission is forbidden                                                          0.06s  
+  ✓ summary classifies balance by sign and computes profit                                        0.06s  
+  ✓ approved subject sum includes transactions on the root and its descendants                    0.06s  
+  ✓ summary excludes permanent subjects                                                           0.05s  
+  ✓ unapproved documents are excluded from actuals and system forecasts                           0.06s  
+  ✓ summary margin is zero when there is no income                                                0.06s  
+  ✓ monthly income and cost buckets by month and sign                                             0.12s  
+  ✓ monthly totals match trial balance from roots to deepest descendants                          0.09s  
+  ✓ monthly totals net each root tree once before classifying income or cost                      0.07s  
+  ✓ monthly totals include leap esfand day thirty and exclude next fiscal year                    0.06s  
+  ✓ top customers splits debtors and creditors by sign                                            0.07s  
+
+   PASS  Tests\Feature\CrmDashboardTest
+  ✓ user with permission can view crm dashboard                                                   0.08s  
+  ✓ user without permission cannot view crm dashboard                                             0.06s  
+  ✓ service computes sales receivables and aging                                                  0.06s  
+  ✓ payment settles receivable and counts as paid                                                 0.06s  
+  ✓ yearly sales include esfand 30 in jalali leap years                                           0.06s  
+
+   PASS  Tests\Feature\CustomerGroupTest
+  ✓ it displays customer group index page                                                         0.06s  
+  ✓ it displays customer group create page                                                        0.07s  
+  ✓ it can create a customer group with valid data                                                0.06s  
+  ✓ it can create a customer group with minimal data                                              0.06s  
+  ✓ it validates required name field                                                              0.06s  
+  ✓ it validates name max length                                                                  0.07s  
+  ✓ it validates description max length                                                           0.06s  
+  ✓ it creates subject for customer group on creation                                             0.06s  
+  ✓ it displays customer group edit page                                                          0.08s  
+  ✓ it can update a customer group                                                                0.07s  
+  ✓ it updates subject when customer group name is updated                                        0.06s  
+  ✓ it can delete a customer group                                                                0.06s  
+  ✓ it sets company id from session on creation                                                   0.06s  
+  ✓ it accepts nullable description                                                               0.06s  
+  ✓ it validates name format with regex                                                           0.07s  
+  ✓ it accepts valid name format                                                                  0.06s  
+  ✓ customer group has relationship with customers                                                0.06s  
+
+   PASS  Tests\Feature\CustomerImportExportTest
+  ✓ export returns csv with customers                                                             0.11s  
+  ✓ import creates new group and customer with auto subject code                                  0.07s  
+  ✓ import reuses existing group                                                                  0.07s  
+  ✓ import accepts subject code that is child of group                                            0.07s  
+  ✓ import rejects subject code not child of group and rolls back                                 0.08s  
+  ✓ import updates existing customer when subject code has a customer                             0.09s  
+  ✓ import links customer to orphan subject                                                       0.07s  
+  ✓ import rejects duplicate customer name in group                                               0.07s  
+  ✓ import rolls back all rows when one row fails                                                 0.07s  
+
+   PASS  Tests\Feature\CustomerTest
+  ✓ it displays customer index page                                                               0.08s  
+  ✓ it displays customer create page                                                              0.08s  
+  ✓ it can create a customer with valid data                                                      0.11s  
+  ✓ it can create a customer with an explicit subject code                                        0.09s  
+  ✓ it reuses an existing subject code and reports different names                                0.07s  
+  ✓ it does not reassign a subject that belongs to another customer                               0.07s  
+  ✓ it uses the standard success message when customer and existing subject names match           0.07s  
+  ✓ it rejects a non numeric subject code                                                         0.07s  
+  ✓ it rejects a subject code outside the selected customer group                                 0.06s  
+  ✓ change subject name on changing customer name                                                 0.07s  
+  ✓ change subject code on changing customer group                                                0.08s  
+  ✓ it can create a customer with minimal required data                                           0.07s  
+  ✓ it validates required name field                                                              0.06s  
+  ✓ it validates required group id field                                                          0.06s  
+  ✓ it validates name max length                                                                  0.06s  
+  ✓ it validates phone format                                                                     0.06s  
+  ✓ it validates valid phone format                                                               0.08s  
+  ✓ it validates email format                                                                     0.06s  
+  ✓ it validates group id exists                                                                  0.06s  
+  ✓ it sets rep via email to zero when not checked                                                0.07s  
+  ✓ it sets rep via email to one when checked                                                     0.07s  
+  ✓ it creates subject with correct parent on customer creation                                   0.07s  
+  ✓ it displays customer edit page                                                                0.08s  
+  ✓ it can update a customer                                                                      0.07s  
+  ✓ it can update a customer with its current subject code without creating a subject without sy… 0.07s  
+  ✓ it can link an existing subject when updating a customer                                      0.07s  
+  ✓ it can change to an unused subject code without creating another subject                      0.07s  
+  ✓ update rolls back when the subject code belongs to another customer                           0.07s  
+  ✓ it can delete a customer                                                                      0.08s  
+  ✓ it deletes customer subject when customer is deleted                                          0.08s  
+  ✓ it displays customer show page                                                                0.08s  
+  ✓ it validates address max length                                                               0.07s  
+  ✓ it validates description max length                                                           0.07s  
+  ✓ it stores nullable fields correctly                                                           0.07s  
+
+   PASS  Tests\Feature\DocumentImportExportTest
+  ✓ document export preserves document filter validation                                          0.08s  
+  ✓ export form renders                                                                           0.08s  
+  ✓ export form shows optional columns only                                                       0.07s  
+  ✓ export form hides mandatory columns                                                           0.07s  
+  ✓ export download returns csv content type                                                      0.06s  
+  ✓ import form renders                                                                           0.09s  
+  ✓ export csv contains transaction rows for used accounts                                        0.08s  
+  ✓ csv import creates subjects and documents                                                     0.08s  
+  ✓ csv import auto creates missing root and imports document                                     0.09s  
+  ✓ csv import builds missing ancestor from a later row                                           0.12s  
+  ✓ csv import reuses existing subject by name when code differs                                  0.07s  
+  ✓ csv import keeps same named subjects under different parents distinct                         0.08s  
+  ✓ csv import matches by code when a name is reused for several codes in the file                0.07s  
+  ✓ csv import is idempotent for documents                                                        0.07s  
+  ✓ csv import preserves subject hierarchy                                                        0.07s  
+  ✓ export import roundtrip preserves documents and hierarchy                                     0.09s  
+  ✓ build query returns all documents with no filters                                             0.06s  
+  ✓ build query filters by status approved                                                        0.05s  
+  ✓ build query filters by status unapproved                                                      0.05s  
+  ✓ build query filters by document number range                                                  0.05s  
+  ✓ build query filters by text in title                                                          0.05s  
+  ✓ export returns streamed response                                                              0.06s  
+  ✓ finds existing subject by code                                                                0.06s  
+  ✓ creates root subject when not found                                                           0.05s  
+  ✓ creates child subject with existing parent                                                    0.06s  
+  ✓ falls back to name parent match when code missing                                             0.06s  
+  ✓ process subject rows creates hierarchy in order                                               0.06s  
+  ✓ idempotent repeated import creates no duplicates                                              0.07s  
+  ✓ parsian csv import creates documents                                                          0.07s  
+  ✓ parsian csv import builds two level subject hierarchy                                         0.08s  
+  ✓ parsian csv import builds three level subject hierarchy                                       0.08s  
+  ✓ parsian csv import is idempotent                                                              0.07s  
+  ✓ parsian trial balance import creates kol subjects                                             0.06s  
+  ✓ parsian transaction import uses trial balance kol names                                       0.07s  
+  ✓ free amir format rejects parsian file                                                         0.05s  
+  ✓ parsian format rejects free amir file                                                         0.05s  
+  ✓ import requires a format to be selected                                                       0.06s  
+  ✓ export always includes mandatory columns even when none selected                              0.06s  
+  ✓ export column ordering is preserved                                                           0.06s  
+  ✓ resolver creates four level chain when nothing exists                                         0.06s  
+  ✓ resolver creates five level chain when nothing exists                                         0.06s  
+  ✓ resolver auto creates missing intermediate with level name                                    0.06s  
+  ✓ resolver handles child before parent without throwing                                         0.07s  
+  ✓ parsian creates root with level prefixed name                                                 0.07s  
+  ✓ parsian creates moein with level prefixed name when all rows have tafsili                     0.07s  
+  ✓ parsian top level uses fixed account name and type                                            0.07s  
+  ✓ parsian builds full chain from fixed top level for deep row                                   0.07s  
+  ✓ parsian tax reserve top level is debtor and children inherit                                  0.07s  
+  ✓ parsian top level type mismatch reuses existing subject                                       0.07s  
+  ✓ parsian non fixed top level uses synthesized name                                             0.07s  
+  ✓ free amir import reads type and is permanent columns                                          0.07s  
+  ✓ free amir export includes type and is permanent columns                                       0.06s  
+  ✓ parsian two level moein under temporary root is not permanent                                 0.07s  
+  ✓ parsian three level tafsili inherits temporary from root                                      0.07s  
+  ✓ parsian three level tafsili inherits debtor and permanent                                     0.07s  
+  ✓ free amir top level subject applies type and permanent                                        0.07s  
+  ✓ free amir two level subject applies type and permanent                                        0.07s  
+  ✓ free amir three level applies type to leaf only                                               0.08s  
+  ✓ resolver four level chain applies type and is permanent to leaf                               0.06s  
+  ✓ free amir export drops fourth level subject                                                   0.09s  
+
+   PASS  Tests\Feature\EmployeePortalPersonnelRequestTest
+  ✓ store accepts flexible time format and normalizes it                                          0.09s  
+  ✓ update accepts flexible time format and normalizes it                                         0.06s  
+  ✓ store rejects invalid flexible time values                                                    0.06s  
+
+   PASS  Tests\Feature\EmployeeTest
+  ✓ index returns 200                                                                             0.07s  
+  ✓ index lists employees for active company                                                      0.09s  
+  ✓ index does not show employees from other companies                                            0.09s  
+  ✓ index filters by search                                                                       0.09s  
+  ✓ index filters by is active                                                                    0.10s  
+  ✓ index marks active employees with expired contract                                            0.08s  
+  ✓ index marks employees without salary decree                                                   0.08s  
+  ✓ export downloads csv with current filters                                                     0.09s  
+  ✓ export contains required headers                                                              0.06s  
+  ✓ export includes salary decree count per employee                                              0.07s  
+  ✓ export filters by work site                                                                   0.07s  
+  ✓ export filters by is active                                                                   0.07s  
+  ✓ export excludes employees from other companies                                                0.08s  
+  ✓ export filename contains timestamp                                                            0.06s  
+  ✓ create returns 200                                                                            0.09s  
+  ✓ store creates an employee and redirects                                                       0.06s  
+  ✓ store validates required fields                                                               0.06s  
+  ✓ store rejects duplicate code                                                                  0.06s  
+  ✓ store rejects duplicate national code                                                         0.06s  
+  ✓ store validates national code length                                                          0.06s  
+  ✓ store validates invalid nationality enum                                                      0.06s  
+  ✓ show returns 200                                                                              0.08s  
+  ✓ show displays salary payroll and attendance details with related links                        0.09s  
+  ✓ edit returns 200                                                                              0.09s  
+  ✓ update saves changes and redirects                                                            0.07s  
+  ✓ update validates required fields                                                              0.06s  
+  ✓ update allows same code for self                                                              0.07s  
+  ✓ update rejects duplicate code from another employee                                           0.07s  
+  ✓ destroy deletes employee and redirects                                                        0.07s  
+  ✓ store accepts optional enum fields                                                            0.07s  
+  ✓ store rejects invalid gender enum                                                             0.06s  
+  ✓ store rejects contract end date before start date                                             0.07s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                 0.07s  
+
+   PASS  Tests\Feature\FiscalYearAccessTest
+  ✓ one year grant does not allow another year of the same company                                0.14s  
+  ✓ revoked active year is rejected and does not expose its documents                             0.09s  
+  ✓ legacy assignment changes keep year grants in sync                                            0.04s  
+
+   PASS  Tests\Feature\FiscalYearClosingRecalculationTest
+  ✓ recalculation repeats all three steps without changing the next year opening document         0.13s  
+  ✓ it rejects recalculation for an open fiscal year                                              0.04s  
+  ✓ the recalculation endpoint reports a missing closing document                                 0.05s  
+
+   PASS  Tests\Feature\FiscalYearCopySubjectableIntegrityTest
+  ✓ copied customer subjects point at the new year entities                                       0.10s  
+  ✓ copying subjects without customers leaves no stale subjectable pointers                       0.10s  
+
+   PASS  Tests\Feature\FiscalYearIdentityMigrationTest
+  ✓ exact names and per field fallback preserve each legacy year                                  0.05s  
+  ✓ closing references accounting rows and user grants remain recoverable                         0.04s  
+  ✓ duplicate year rejects group before creating identity tables                                  0.04s  
+
+   PASS  Tests\Feature\FiscalYearTransferTest
+  ✓ transfers a plain document with its transactions and creates subjects in target               0.06s  
+  ✓ document transfer recreates the full subject ancestor chain                                   0.06s  
+  ✓ document transfer reuses existing subjects in target by code                                  0.06s  
+  ✓ transfers an invoice with items and document into target year                                 0.07s  
+  ✓ invoice transfer uses the next target number for the same invoice type                        0.06s  
+  ✓ invoice transfer remaps service items                                                         0.06s  
+  ✓ invoice transfer fails when customer missing in target and rolls back                         0.06s  
+  ✓ invoice transfer fails when product missing in target                                         0.07s  
+  ✓ invoice transfer carries its ancillary costs and their documents                              0.08s  
+  ✓ return invoice transfer creates the source invoice in target with a warning                   0.07s  
+  ✓ return invoice transfer reuses existing source invoice in target                              0.07s  
+  ✓ transfer document rejects a document linked to an invoice                                     0.07s  
+  ✓ transfer document rejects a document linked to an ancillary cost                              0.06s  
+  ✓ document transfer endpoint rejects same fiscal year                                           0.06s  
+  ✓ document transfer endpoint succeeds and flashes success                                       0.06s  
+  ✓ invoice transfer endpoint flashes errors on missing dependency                                0.07s  
+  ✓ invoice transfer endpoint succeeds                                                            0.07s  
+  ✓ document transfer endpoint rejects a linked document                                          0.07s  
+  ✓ document transfer endpoint forbids a target company the user cannot access                    0.07s  
+  ✓ invoice transfer endpoint forbids a target company the user cannot access                     0.07s  
+
+   PASS  Tests\Feature\FiscalYearWorkflowIdentityTest
+  ✓ selective copy creates a new year under the same company identity                             0.07s  
+  ✓ export and import preserve one years accounting links files and closing state                 0.09s  
+  ✓ import rejects duplicate year without modifying existing year                                 0.06s  
+
+   PASS  Tests\Feature\Gold\GoldRetailPostingTest
+  ✓ supplier receipt posts balanced journal and precision inventory                               0.07s  
+  ✓ quote accepts 750 base fineness independent of decimal scale                                  0.07s  
+  ✓ quote rejects rate with non 750 base fineness                                                 0.06s  
+  ✓ sale changes stock and journal atomically and is idempotent                                   0.07s  
+  ✓ other sale key cannot resell piece                                                            0.07s  
+  ✓ rate change after quote prevents confirmation                                                 0.06s  
+  ✓ financial document cannot be deleted after gold sale                                          0.07s  
+  ✓ reservation blocks other customer and allows intended customer                                0.06s  
+  ✓ document service blocks gold receipt deletion at start                                        0.06s  
+  ✓ quote rejects unknown customer before showing a price                                         0.06s  
+  ✓ rejected sale without credit confirmation returns to get form                                 0.06s  
+  ✓ bad quote returns to get form not post only url                                               0.06s  
+  ✓ expired reservation can be sold to another customer                                           0.07s  
+  ✓ zero weight receipt is rejected as validation error not http 500                              0.06s  
+  ✓ stone weight is rejected as validation error not http 500                                     0.05s  
+  ✓ gold account mapping rejects debit only account for sales                                     0.04s  
+  ✓ valid gold account mapping accepted                                                           0.05s  
+  ✓ cross company customer is rejected                                                            0.06s  
+
+   PASS  Tests\Feature\HomeServiceChartTest
+  ✓ total sell amount includes only approved or settled sales                                     0.06s  
+  ✓ total sell amount is scoped to the active company                                             0.05s  
+  ✓ total buy amount includes only approved or settled purchases                                  0.06s  
+  ✓ average invoice amounts include only approved or settled invoices                             0.05s  
+  ✓ warehouse financial values use current product costs and prices                               0.07s  
+  ✓ employee payroll summary uses the latest payroll                                              0.06s  
+  ✓ total warehouse value sums inventory subject balances                                         0.06s  
+  ✓ total warehouse value aggregates across multiple products                                     0.08s  
+  ✓ total warehouse value is zero when no products exist                                          0.05s  
+  ✓ total warehouse value skips products without inventory subject                                0.06s  
+  ✓ latest quick access data returns ten rows for accounting and sales                            0.07s  
+  ✓ seller sees only role specific quick links                                                    0.09s  
+  ✓ warehousekeeper does not receive sales content from product access                            0.08s  
+  ✓ services only user receives service quick links                                               0.08s  
+  ✓ company overview does not expose sales from product access                                    0.08s  
+  ✓ company overview demo action uses registered route                                            0.09s  
+  ✓ company overview applies profit and loss date filters                                         0.75s  
+  ✓ company overview rejects an inverted profit interval                                          0.07s  
+  ✓ accounting user does not see removed catalog cards                                            0.09s  
+  ✓ mixed business permissions are combined but personal portal is hidden                         0.08s  
+  ✓ platform administrator can return to management                                               0.07s  
+  ✓ company administrator gets the administration variant                                         0.08s  
+  ✓ employee only user gets the employee variant                                                  0.09s  
+  ✓ initial home request does not expose private metric values                                    0.08s  
+  ✓ each private summary metric is fetched independently                                          0.14s  
+  ✓ employee private payroll metrics are fetched independently                                    0.09s  
+  ✓ metric specific permission is enforced                                                        0.06s  
+  ✓ unknown private summary metric returns not found                                              0.06s  
+
+   PASS  Tests\Feature\InventoryTurnoverReportTest
+  ✓ report calculates opening import export and remaining for the selected period                 0.10s  
+  ✓ full fiscal year values imports and exports at the product average cost                       0.08s  
+  ✓ interval values imports and exports at the last approved invoice item cost                    0.08s  
+  ✓ interval average cost respects the warehouse filter                                           0.08s  
+  ✓ report includes only approved or settled invoice statuses                                     0.08s  
+  ✓ beginning inventory on start date is opening but later records are ignored                    0.08s  
+  ✓ product group filter excludes products from other groups                                      0.08s  
+  ✓ warehouse filter limits quantities and balances to the selected warehouse                     0.08s  
+  ✓ authorized user can view the report and invalid date range is rejected                        0.10s  
+  ✓ pdf has company creation date and page count in its header                                    0.08s  
+  ✓ pdf route returns an inline pdf                                                               0.22s  
+  ✓ pdf can be downloaded or sent by email through the delivery dialog                            0.16s  
+
+   PASS  Tests\Feature\InvoiceAncillaryCostDateSyncTest
+  ✓ changing invoice date updates all of its ancillary cost dates                                 0.06s  
+
+   PASS  Tests\Feature\InvoiceCsvExportTest
+  ✓ export uses filters and writes the nine requested columns                                     0.06s  
+  ✓ export translates column titles                                                               0.05s  
+
+   PASS  Tests\Feature\InvoiceDashboardPermissionMigrationTest
+  ✓ permission migration grants dashboard to existing invoice roles and default roles             0.06s  
+
+   PASS  Tests\Feature\InvoiceDashboardTest
+  ✓ authorized user can view invoice dashboard                                                    0.09s  
+  ✓ dashboard header does not repeat summary values                                               0.05s  
+  ✓ dates outside active fiscal year are rejected                                                 0.06s  
+  ✓ end date cannot precede start date                                                            0.06s  
+  ✓ dashboard requires its permission                                                             0.07s  
+  ✓ dashboard calculates net product and service activity                                         0.06s  
+  ✓ summary uses invoice totals including invoice level adjustments                               0.06s  
+  ✓ custom duration filters invoices and company scope is preserved                               0.06s  
+  ✓ product profit uses cogs snapshot and reverses returns                                        0.06s  
+  ✓ service created by invoice service does not report snapshot as profit margin                  0.06s  
+  ✓ dashboard tables link to item and invoice details                                             0.09s  
+  ✓ sales breakdowns keep top five items and group the rest as other                              0.08s  
+  ✓ top sales include profit percentage from historical cost                                      0.05s  
+
+   PASS  Tests\Feature\InvoiceGroupActionTest
+  ✓ group action and approve inactive cover return invoices and approved inactive status          0.44s  
+  ✓ single status changes cover pending ready rejected approve and unapprove                      0.14s  
+  ✓ invoice approval uses the customer subject relation when subject id is missing                0.10s  
+  ✓ status change is blocked for original buy when return invoice exists                          0.12s  
+  ✓ status change blocks for return buy when original invoice date is later                       0.11s  
+
+   PASS  Tests\Feature\InvoicePaymentTest
+  ✓ unpaid when no payments                                                                       0.15s  
+  ✓ partial payment posts balanced document and updates status                                    0.16s  
+  ✓ payment date can be earlier than invoice date                                                 0.16s  
+  ✓ full payment marks invoice paid                                                               0.16s  
+  ✓ buy invoice payable amount includes approved ancillary costs                                  0.15s  
+  ✓ approving new ancillary cost resyncs paid buy invoice status                                  0.16s  
+  ✓ payment cannot exceed remaining                                                               0.15s  
+  ✓ payment rejected for invalid settlement subject                                               0.14s  
+  ✓ deleting payment reverses document and restores status                                        0.18s  
+  ✓ payments are deleted when their invoice is deleted                                            0.15s  
+  ✓ payment rejected for unapproved invoice                                                       0.09s  
+  ✓ record payment decision reports reasons                                                       0.17s  
+  ✓ bank account settlement posts to its subject and counts as paid                               0.15s  
+  ✓ payments are exported and imported with the fiscal year                                       0.23s  
+  ✓ return sell payment refunds customer with reversed signs                                      0.19s  
+  ✓ paid buy invoice still counts for cost of goods                                               0.13s  
+  ✓ partial then remaining payment walks to paid and back                                         0.16s  
+  ✓ removing payment document keeps payment and reverts status                                    0.15s  
+  ✓ recreating payment document restores paid status                                              0.17s  
+
+   PASS  Tests\Feature\InvoicePrintViewTest
+  ✓ it renders the invoices company information instead of static company details                 0.05s  
+
+   PASS  Tests\Feature\ManagementCompanyOverviewTest
+  ✓ super admin sees grouped fiscal year usage users roles and actions                            0.07s  
+  ✓ company overview handles a business without users or usage                                    0.06s  
+  ✓ company overview is for platform administrators only                                          0.05s  
+  ✓ management company references link to the grouped overview                                    0.10s  
+
+   PASS  Tests\Feature\MonthlyAttendanceTest
+  ✓ index returns 200                                                                             0.08s  
+  ✓ index lists records for active company                                                        0.07s  
+  ✓ index filters by employee                                                                     0.08s  
+  ✓ index does not show other company records                                                     0.08s  
+  ✓ bulk create returns 200                                                                       0.07s  
+  ✓ bulk store creates attendance for each selected employee                                      0.07s  
+  ✓ bulk store only creates for selected employees                                                0.07s  
+  ✓ bulk store validates employee ids required                                                    0.06s  
+  ✓ bulk store validates start date required                                                      0.06s  
+  ✓ bulk store validates duration range                                                           0.06s  
+  ✓ bulk store rejects nonexistent employee id                                                    0.06s  
+  ✓ create returns 200                                                                            0.07s  
+  ✓ store creates record and redirects                                                            0.06s  
+  ✓ store validates required fields                                                               0.06s  
+  ✓ store validates duration range                                                                0.06s  
+  ✓ store calculates attendance with logs                                                         0.06s  
+  ✓ show returns 200                                                                              0.07s  
+  ✓ admin and employee monthly attendance show all log statuses                                   0.08s  
+  ✓ edit returns 200                                                                              0.08s  
+  ✓ update saves changes and redirects                                                            0.06s  
+  ✓ update validates required fields                                                              0.06s  
+  ✓ destroy deletes and redirects                                                                 0.06s  
+  ✓ recalculate updates record                                                                    0.08s  
+  ✓ recalculate all recalculates each linked attendance log                                       0.07s  
+  ✓ attendance service counts present and absent days                                             0.05s  
+  ✓ attendance service includes fridays from work days                                            0.05s  
+  ✓ attendance service includes public holidays from work days                                    0.06s  
+  ✓ attendance service counts overtime                                                            0.05s  
+  ✓ attendance service sums auto overtime and remote work minutes                                 0.05s  
+  ✓ attendance service does not count thursday holiday as absent                                  0.05s  
+  ✓ attendance service counts regular missing day as absent                                       0.05s  
+  ✓ daily leave without pay is neither present nor absent and has no undertime                    0.07s  
+  ✓ hourly leave without pay is present without leave undertime                                   0.06s  
+
+   PASS  Tests\Feature\MonthlyBudgetTest
+  ✓ authorized user can view subject level budget analysis                                        0.09s  
+  ✓ forecast table shows first five hierarchical lines and all lines in a modal                   0.09s  
+  ✓ manual forecast groups come first while parent and child stay together                        0.06s  
+  ✓ income and expense items compare forecast with actual values                                  0.08s  
+  ✓ financial models do not depend on the income expense cache                                    0.05s  
+  ✓ user without budget permission is forbidden                                                   0.06s  
+  ✓ budget editor is hidden when subject search permission is missing                             0.07s  
+  ✓ budget subject search only returns temporary subjects from active company                     0.06s  
+  ✓ budget subject search validates the route month                                               0.06s  
+  ✓ bulk budget subject search includes the same subject with an existing forecast                0.05s  
+  ✓ manual forecast is created and cannot be selected again for the same month                    0.07s  
+  ✓ bulk forecast is created for every selected month                                             0.06s  
+  ✓ bulk forecast updates the same subject in an existing month                                   0.07s  
+  ✓ bulk forecast requires a month and can create a root alongside its child                      0.07s  
+  ✓ signed forecast amount is validated against subject type                                      0.07s  
+  ✓ manual forecast wins and is inherited by the next open month                                  0.06s  
+  ✓ manual forecast overrides current actual while unforecasted subject inherits previous applie… 0.06s  
+  ✓ first month uses its actual value when documents exist and zero otherwise                     0.06s  
+  ✓ subject direction uses the approved balance of itself and every descendant                    0.08s  
+  ✓ manual forecast direction overrides history for a both type subject                           0.06s  
+  ✓ zero applied forecast and actual use the subject type for direction                           0.06s  
+  ✓ system forecast rolls leaf invoice and payroll postings up to their roots                     0.08s  
+  ✓ past months use real totals and mordad inherits tirs applied forecast                         0.07s  
+  ✓ forecast selector is limited to roots and direct children                                     0.08s  
+  ✓ forecast rejects permanent and other company subjects                                         0.06s  
+  ✓ forecast selector only hides subjects already forecast for the month                          0.10s  
+  ✓ search and store allow root and direct child forecasts but reject duplicates and deeper leve… 0.11s  
+  ✓ rollover replaces current lines with exact previous subject forecasts                         0.07s  
+  ✓ expense calculation sums matching subject transactions from selected month documents          0.06s  
+  ✓ actuals include every descendant level for income and expense forecasts                       0.07s  
+  ✓ full year chart contains forecasts and actuals for all completed months                       0.07s  
+  ✓ full year analysis queries monthly balances once per month                                    0.08s  
+  ✓ system forecasts show roots only and split out manually forecast direct children              0.07s  
+  ✓ manual root total controls summary while manual child is shown as detail                      0.10s  
+  ✓ parent and child manual forecasts must form a valid breakdown                                 0.07s  
+  ✓ parent and child manual forecasts carry forward without counting the child twice              0.07s  
+  ✓ actuals are calculated when the month has documents and missing documents are flagged         0.14s  
+  ✓ budget line can be deleted                                                                    0.06s  
+  ✓ deleting subject deletes monthly budget                                                       0.04s  
+  ✓ deleting company deletes monthly budget                                                       0.05s  
+  ✓ subjects export includes monthly budgets                                                      0.05s  
+  ✓ monthly budgets are imported with remapped subjects                                           0.05s  
+  ✓ monthly budgets without subjects are logged and skipped                                       0.05s  
+
+   PASS  Tests\Feature\OrgChartTest
+  ✓ index lists org chart nodes for active company                                                0.11s  
+  ✓ index filters by search title                                                                 0.07s  
+  ✓ index does not show nodes from other companies                                                0.08s  
+  ✓ create returns 200                                                                            0.07s  
+  ✓ create prefills parent when parent id is passed                                               0.08s  
+  ✓ store creates a root node and redirects                                                       0.06s  
+  ✓ store creates a child node with parent                                                        0.07s  
+  ✓ store validates required fields                                                               0.06s  
+  ✓ store rejects title exceeding max length                                                      0.06s  
+  ✓ store rejects non existent parent id                                                          0.07s  
+  ✓ show returns 200 with node details                                                            0.07s  
+  ✓ show displays children                                                                        0.06s  
+  ✓ show displays add child link with parent id                                                   0.06s  
+  ✓ edit returns 200 with existing data                                                           0.08s  
+  ✓ update modifies node and redirects                                                            0.07s  
+  ✓ update validates required fields                                                              0.06s  
+  ✓ update rejects non existent parent id                                                         0.07s  
+  ✓ destroy deletes node and redirects                                                            0.07s  
+  ✓ unauthenticated user is redirected to login                                                   0.06s  
+
+   PASS  Tests\Feature\OrganizationUnitTest
+  ✓ index lists units for active company                                                          0.08s  
+  ✓ store creates organization unit                                                               0.05s  
+  ✓ store rejects parent from another company                                                     0.06s  
+  ✓ employee can be assigned to organization unit                                                 0.07s  
+  ✓ employee cannot be assigned to organization unit from another company                         0.06s  
+  ✓ show lists assigned employees                                                                 0.09s  
+
+   PASS  Tests\Feature\PayrollDashboardTest
+  ✓ payroll dashboard permission can view dashboard                                               0.11s  
+  ✓ dashboard requires payroll dashboard permission                                               0.07s  
+
+   PASS  Tests\Feature\PayrollElementTest
+  ✓ index lists payroll elements for active company                                               0.09s  
+  ✓ index filters by category                                                                     0.06s  
+  ✓ index filters by title                                                                        0.07s  
+  ✓ create returns 200                                                                            0.07s  
+  ✓ store creates a payroll element and redirects                                                 0.07s  
+  ✓ store validates required fields                                                               0.07s  
+  ✓ store rejects invalid system code                                                             0.06s  
+  ✓ store rejects invalid category                                                                0.05s  
+  ✓ store rejects invalid calc type                                                               0.06s  
+  ✓ store allows nullable optional fields                                                         0.05s  
+  ✓ edit returns 200                                                                              0.06s  
+  ✓ update modifies payroll element and redirects                                                 0.05s  
+  ✓ update validates required fields                                                              0.06s  
+  ✓ destroy deletes payroll element and redirects                                                 0.05s  
+  ✓ destroy refuses to delete system locked element                                               0.05s  
+  ✓ unauthenticated user is redirected to login                                                   0.05s  
+
+   PASS  Tests\Feature\PayrollServiceTest
+  ✓ calculate returns correct base salary with no absences                                        0.09s  
+  ✓ calculate prorates base salary for absent days                                                0.07s  
+  ✓ calculate includes fixed housing allowance                                                    0.07s  
+  ✓ calculate prorates daily food allowance on absence                                            0.08s  
+  ✓ calculate computes overtime correctly                                                         0.11s  
+  ✓ calculate computes auto overtime correctly                                                    0.09s  
+  ✓ calculate computes friday premium correctly                                                   0.08s  
+  ✓ calculate computes holiday premium correctly                                                  0.08s  
+  ✓ calculate computes mission pay correctly                                                      0.08s  
+  ✓ daily mission replaces base salary day and uses its dated shift                               0.09s  
+  ✓ daily mission on an off day does not reduce base salary days                                  0.07s  
+  ✓ calculate computes undertime deduction correctly                                              0.07s  
+  ✓ calculate deducts employee insurance at 7 percent                                             0.07s  
+  ✓ calculate returns correct employer insurance                                                  0.07s  
+  ✓ calculate throws when tax slabs are not configured                                            0.07s  
+  ✓ calculate computes income tax for first month                                                 0.07s  
+  ✓ calculate accumulates income tax across months                                                0.08s  
+  ✓ calculate excludes pending manager approval payrolls from tax accumulation                    0.07s  
+  ✓ calculate net payment equals earnings minus deductions                                        0.07s  
+  ✓ calculate returns all expected keys                                                           0.08s  
+  ✓ calculate items signs are correct                                                             0.07s  
+  ✓ create from attendance persists payroll record                                                0.08s  
+  ✓ create from attendance persists payroll items                                                 0.08s  
+  ✓ create from attendance replaces existing payroll for same month                               0.09s  
+  ✓ create from attendance stores correct net payment                                             0.13s  
+  ✓ calculate applies custom deduction benefit                                                    0.11s  
+  ✓ calculate hourly wage uses shift duration                                                     0.11s  
+  ✓ calculate with zero daily wage produces zero earnings                                         0.10s  
+  ✓ insurance base excludes non insurable benefits                                                0.11s  
+  ✓ calculate applies progressive tax across brackets                                             0.11s  
+  ✓ payroll description contains jalali month name                                                0.09s  
+  ✓ absence deduction has correct unit count and rate                                             0.09s  
+  ✓ overtime earning is linked to overtime element                                                0.09s  
+  ✓ auto overtime earning is linked to auto overtime element                                      0.08s  
+  ✓ calculate combines multiple extras correctly                                                  0.09s  
+  ✓ daily leave without pay reduces payable days without absence deduction                        0.09s  
+  ✓ hourly leave without pay reduces base salary without a deduction                              0.09s  
+
+   PASS  Tests\Feature\PayrollWorkflowTest
+  ✓ draft payroll can be submitted for manager approval with transition permission                0.09s  
+  ✓ pending payroll can be approved with approval permission                                      0.08s  
+  ✓ transition wildcard permission can change status                                              0.07s  
+  ✓ salary wildcard permission can change status                                                  0.08s  
+  ✓ transition form is visible with wildcard permission                                           0.09s  
+  ✓ transition form is visible for super admin without synced permissions                         0.09s  
+  ✓ super admin can change status without synced permissions                                      0.07s  
+  ✓ invalid transition is rejected even with transition permission                                0.37s  
+  ✓ super admin can submit draft for approval                                                     0.08s  
+  ✓ super admin can approve payroll                                                               0.08s  
+  ✓ super admin can mark payroll as paid                                                          0.08s  
+  ✓ accountant can submit draft for approval                                                      0.08s  
+  ✓ accountant cannot approve payroll                                                             0.08s  
+  ✓ accountant can mark approved payroll as paid                                                  0.08s  
+  ✓ destroy redirects to payroll index when payroll has monthly attendance                        0.07s  
+
+   PASS  Tests\Feature\PersonnelRequestTest
+  ✓ index returns 200                                                                             0.08s  
+  ✓ index lists personnel requests for active company                                             0.10s  
+  ✓ index tabs filter by type group                                                               0.13s  
+  ✓ index shows pending badge counts                                                              0.07s  
+  ✓ index filters by status                                                                       0.07s  
+  ✓ index filters by employee                                                                     0.08s  
+  ✓ create returns 200                                                                            0.08s  
+  ✓ create returns 200 with tab param                                                             0.12s  
+  ✓ store creates personnel request and redirects                                                 0.07s  
+  ✓ store daily mission uses shift times for the requested date                                   0.08s  
+  ✓ store validates required fields                                                               0.07s  
+  ✓ store rejects end time before start time                                                      0.06s  
+  ✓ store rejects hourly leave start before work shift                                            0.07s  
+  ✓ store accepts flexible time format and normalizes it                                          0.06s  
+  ✓ store rejects invalid flexible time values                                                    0.06s  
+  ✓ store rejects invalid request type                                                            0.07s  
+  ✓ store rejects nonexistent employee                                                            0.08s  
+  ✓ edit returns 200                                                                              0.07s  
+  ✓ update modifies personnel request and redirects                                               0.07s  
+  ✓ update validates required fields                                                              0.07s  
+  ✓ update rejects end time before start time                                                     0.06s  
+  ✓ update rejects hourly leave end after work shift flex time                                    0.06s  
+  ✓ update accepts flexible time format and normalizes it                                         0.06s  
+  ✓ destroy deletes personnel request and redirects                                               0.06s  
+  ✓ approve changes status to approved                                                            0.07s  
+  ✓ reject changes status to rejected                                                             0.06s  
+  ✓ approve can override rejected status                                                          0.12s  
+  ✓ reject can override approved status                                                           0.07s  
+  ✓ approve sets approved by to current user employee                                             0.13s  
+  ✓ reject sets approved by to current user employee                                              0.08s  
+  ✓ cannot see another companys requests                                                          0.08s  
+  ✓ unauthenticated user is redirected to login                                                   0.05s  
+
+   PASS  Tests\Feature\ProductGroupOrServiceGroupDeletionTest
+  ✓ product group with products cannot be deleted and shows disabled button                       0.11s  
+  ✓ product group with subject children cannot be deleted                                         0.08s  
+  ✓ service group with services cannot be deleted and show page disables button                   0.10s  
+  ✓ empty service group can be deleted with its subjects                                          0.08s  
+
+   PASS  Tests\Feature\ProductImportExportTest
+  ✓ product export rejects columns outside the allowlist                                          0.08s  
+  ✓ warehouse pdf report preserves numeric filter validation                                      0.07s  
+  ✓ export returns csv with products                                                              0.08s  
+  ✓ export includes all requested report columns                                                  0.10s  
+  ✓ export only includes selected optional columns                                                0.09s  
+  ✓ export includes all subject codes                                                             0.09s  
+  ✓ product export includes warehouse and import restores it                                      0.11s  
+  ✓ import updates each exported warehouse quantity without duplicating product stock             0.12s  
+  ✓ import creates new group and product with auto code                                           0.09s  
+  ✓ import creates product subjects under the group accounts                                      0.09s  
+  ✓ import reuses existing group                                                                  0.09s  
+  ✓ import updates existing product when code matches                                             0.09s  
+  ✓ import accepts translated headers and restores subject codes                                  0.09s  
+  ✓ import requires group name and rolls back                                                     0.08s  
+
+   PASS  Tests\Feature\PublicHolidayTest
+  ✓ index lists public holidays for active company                                                0.09s  
+  ✓ index filters by name                                                                         0.07s  
+  ✓ create returns 200                                                                            0.07s  
+  ✓ store creates a public holiday and redirects                                                  0.07s  
+  ✓ store validates required fields                                                               0.07s  
+  ✓ store rejects duplicate date                                                                  0.06s  
+  ✓ store rejects invalid date format                                                             0.05s  
+  ✓ store rejects name exceeding max length                                                       0.07s  
+  ✓ edit returns 200                                                                              0.07s  
+  ✓ update modifies public holiday and redirects                                                  0.06s  
+  ✓ update rejects duplicate date for another record                                              0.07s  
+  ✓ update allows same date for same record                                                       0.07s  
+  ✓ destroy deletes public holiday and redirects                                                  0.06s  
+  ✓ unauthenticated user is redirected to login                                                   0.05s  
+
+   PASS  Tests\Feature\ReportEmailTest
+  ✓ user can email an authorized csv export to their own address                                  0.08s  
+  ✓ delivery dialog prefills the authenticated users email                                        0.06s  
+  ✓ delivery dialog can use print as its trigger label                                            0.05s  
+  ✓ delivery component reuses get form without nesting a form or leaking csrf tokens              0.06s  
+  ✓ product quick link remains a direct download without email permission                         0.05s  
+  ✓ invoice report delivery form is not nested in the get filter form                             0.06s  
+  ✓ user can send a report to another valid email address                                         0.07s  
+  ✓ email delivery requires a valid recipient address                                             0.06s  
+  ✓ user cannot email an export without its source permission                                     0.07s  
+  ✓ user cannot email an export without send to email permission                                  0.06s  
+  ✓ download uses posted filters and returns an attachment                                        0.07s  
+  ✓ original product export route still downloads the shared export                               0.07s  
+  ✓ unknown export type is rejected                                                               0.06s  
+  ✓ report notification uses the custom email view                                                0.05s  
+  ✓ report sent to another recipient identifies the requester                                     0.05s  
+  ✓ accounting report can be downloaded through the shared delivery flow                          0.07s  
+  ✓ accounting document export rejects a reversed date range                                      0.06s  
+
+   PASS  Tests\Feature\ReturnInvoiceCOGSTest
+  ✓ battery clamp sale preserves ancillary cost after unapproving a later purchase                0.26s  
+  ✓ same day approved sale blocks ancillary cost approval                                         0.17s  
+  ✓ later approved sale blocks ancillary cost approval                                            0.16s  
+  ✓ same day partially paid sale blocks ancillary cost approval                                   0.16s  
+  ✓ later partially paid sale blocks ancillary cost approval                                      0.17s  
+  ✓ same day paid sale blocks ancillary cost approval                                             0.16s  
+  ✓ later paid sale blocks ancillary cost approval                                                0.14s  
+  ✓ same day approved sale blocks ancillary cost unapproval                                       0.18s  
+  ✓ later approved sale blocks ancillary cost unapproval                                          0.21s  
+  ✓ same day partially paid sale blocks ancillary cost unapproval                                 0.21s  
+  ✓ later partially paid sale blocks ancillary cost unapproval                                    0.23s  
+  ✓ same day paid sale blocks ancillary cost unapproval                                           0.20s  
+  ✓ later paid sale blocks ancillary cost unapproval                                              0.19s  
+  ✓ pending sale does not block ancillary cost approval                                           0.16s  
+  ✓ return buy reduces quantity and keeps average cost                                            0.14s  
+  ✓ return buy after sell keeps average and correct quantity                                      0.17s  
+  ✓ unapproving return buy restores inventory and average                                         0.21s  
+  ✓ return buy after ancillary cost keeps weighted average                                        0.16s  
+  ✓ two return buys from same invoice both use original buy cog                                   0.17s  
+  ✓ full return buy zeroes quantity but keeps average                                             0.14s  
+  ✓ return sell increases quantity and blends average                                             0.16s  
+  ✓ return sell after new purchase blends average correctly                                       0.21s  
+  ✓ unapproving return sell removes restored quantity and recalculates average                    0.18s  
+  ✓ two return sells from same invoice both use original sell cog                                 0.20s  
+  ✓ return sell cog after uses sell invoice cog not return price                                  0.19s  
+  ✓ inventory value is consistent after mixed returns                                             0.24s  
+  ✓ complex mixed scenario maintains average and quantity at each step                            0.24s  
+  ✓ unapproving return buy triggers recalculation for subsequent transactions                     0.20s  
+  ✓ return sell reduces gross profit correctly                                                    0.18s  
+
+   PASS  Tests\Feature\ReturnInvoiceValidationTest
+  ✓ return buy cannot exceed original buy quantity                                                0.12s  
+  ✓ return buy cumulative cannot exceed original quantity                                         0.15s  
+  ✓ return buy exact original quantity is allowed                                                 0.14s  
+  ✓ return sell cannot exceed original sell quantity                                              0.16s  
+  ✓ return sell cumulative cannot exceed original quantity                                        0.21s  
+  ✓ return sell exact original quantity is allowed                                                0.21s  
+  ✓ return sell store validation blocks full invoice return                                       0.19s  
+  ✓ last years return invoices do not require a linked invoice                                    0.11s  
+  ✓ last years return ignores a submitted returned invoice                                        0.13s  
+  ✓ return invoice without last years option requires a linked invoice                            0.09s  
+  ✓ return buy cog after equals original buy cog and average unchanged                            0.14s  
+  ✓ return buy after two purchases recalculates average                                           0.17s  
+  ✓ return buy after ancillary cost uses final cog after                                          0.17s  
+  ✓ return buy with ancillary cost inventory value stays consistent                               0.19s  
+  ✓ return sell cog after equals original sell cog and average recalculated                       0.16s  
+  ✓ return sell with different price changes average                                              0.20s  
+  ✓ return sell after ancillary cost uses sell cog after                                          0.19s  
+  ✓ return sell with ancillary cost inventory value stays consistent                              0.18s  
+  ✓ combined return buy and return sell scenario                                                  0.22s  
+
+   PASS  Tests\Feature\SalaryDecreeTest
+  ✓ index lists decrees for active company                                                        0.09s  
+  ✓ index filters by search name                                                                  0.07s  
+  ✓ index does not show decrees from other companies                                              0.08s  
+  ✓ create returns 200                                                                            0.08s  
+  ✓ store creates decree and redirects                                                            0.06s  
+  ✓ store creates decree with benefits                                                            0.06s  
+  ✓ store validates required fields                                                               0.07s  
+  ✓ store validates employee exists                                                               0.07s  
+  ✓ store validates end date after start date                                                     0.07s  
+  ✓ edit returns 200 with decree data                                                             0.08s  
+  ✓ update modifies decree and redirects                                                          0.08s  
+  ✓ update replaces benefits                                                                      0.07s  
+  ✓ destroy deletes decree and redirects                                                          0.07s  
+  ✓ destroy also deletes associated benefits                                                      0.07s  
+  ✓ unauthenticated user is redirected to login                                                   0.06s  
+
+   PASS  Tests\Feature\ServiceImportExportTest
+  ✓ service export rejects columns outside the allowlist                                          0.07s  
+  ✓ export returns csv with services                                                              0.07s  
+  ✓ export includes all subject codes                                                             0.07s  
+  ✓ export only includes selected optional columns                                                0.08s  
+  ✓ export includes service subject amounts                                                       0.07s  
+  ✓ import creates new group and service with auto code                                           0.07s  
+  ✓ import creates service subjects under the group accounts                                      0.09s  
+  ✓ import reuses existing group                                                                  0.09s  
+  ✓ import updates existing service when code matches                                             0.08s  
+  ✓ import accepts translated headers and restores subject codes                                  0.08s  
+  ✓ import requires group name and rolls back                                                     0.07s  
+
+   PASS  Tests\Feature\SubjectTransferTest
+  ✓ subject used in transactions shows disabled delete with tooltip                               0.08s  
+  ✓ subject used in transactions cannot be deleted                                                0.06s  
+  ✓ transfers transactions from source to destination                                             0.06s  
+  ✓ transfers subjectable when flag is true                                                       0.06s  
+  ✓ does not transfer subjectable when flag is false                                              0.06s  
+  ✓ removes source subject when flag is true                                                      0.05s  
+  ✓ does not remove source when it has children                                                   0.06s  
+  ✓ only transfers current fiscal year transactions                                               0.05s  
+  ✓ throws when source and destination are same                                                   0.05s  
+  ✓ creates new subject under parent and transfers                                                0.05s  
+  ✓ creates new subject with subjectable when flag is true                                        0.06s  
+  ✓ creates new subject without subjectable when flag is false                                    0.06s  
+  ✓ removes source when flag is true in new under parent                                          0.05s  
+  ✓ throws when source and parent are same                                                        0.05s  
+  ✓ throws when parent is descendant of source                                                    0.05s  
+  ✓ code is regenerated when transferring to new parent                                           0.06s  
+  ✓ code is generated correctly when parent already has children                                  0.06s  
+  ✓ code is generated correctly at grandchild level                                               0.06s  
+  ✓ code is generated correctly when transferring child to another parent                         0.06s  
+  ✓ sum of source transactions is correctly reported on transfer                                  0.05s  
+  ✓ source subject not deleted when it has subjectable not transferred                            0.05s  
+  ✓ source subject deleted when subjectable is transferred and remove checked                     0.06s  
+  ✓ checkbox combination both false                                                               0.05s  
+  ✓ checkbox combination only transfer subjectable                                                0.05s  
+  ✓ checkbox combination only remove source                                                       0.05s  
+  ✓ checkbox combination both true                                                                0.05s  
+  ✓ checkbox combination new under parent both false                                              0.06s  
+  ✓ checkbox combination new under parent both true                                               0.06s  
+  ✓ subjectable is removed from source when transferred                                           0.05s  
+  ✓ subjectable stays on source when not transferred                                              0.05s  
+  ✓ subjectable is unset on source when deleted after transfer                                    0.06s  
+  ✓ transfer with no transactions returns zero count and sum                                      0.06s  
+  ✓ transfer preserves document integrity                                                         0.06s  
+  ✓ new subject inherits parent type when parent type is restrictive                              0.05s  
+  ✓ new subject inherits parent is permanent                                                      0.06s  
+  ✓ every new descendant of a temporary root is temporary                                         0.05s  
+  ✓ changing a root to temporary makes every existing descendant temporary                        0.06s  
+  ✓ source not removed when remove checkbox is unchecked                                          0.05s  
+  ✓ transfer subjectable on new under parent moves relation                                       0.06s  
+  ✓ transfer updates customer subject id to destination                                           0.06s  
+  ✓ transfer does not update customer subject id when not transferring subjectable                0.06s  
+  ✓ transfer updates bank account subject id to destination                                       0.06s  
+  ✓ transfer updates customer group subject id to destination                                     0.07s  
+  ✓ new under parent transfer updates customer subject id                                         0.06s  
+  ✓ subject id on customer is cleared when source subject is deleted after transfer               0.06s  
+
+   PASS  Tests\Feature\TaxSlabTest
+  ✓ index lists tax slabs for active company                                                      0.10s  
+  ✓ create returns 200                                                                            0.07s  
+  ✓ store creates a tax slab and redirects                                                        0.06s  
+  ✓ store validates required fields                                                               0.06s  
+  ✓ store allows null income to for unlimited slab                                                0.06s  
+  ✓ store rejects tax rate out of range                                                           0.06s  
+  ✓ edit returns 200                                                                              0.07s  
+  ✓ update modifies tax slab and redirects                                                        0.06s  
+  ✓ destroy deletes tax slab and redirects                                                        0.06s  
+  ✓ unauthenticated user is redirected to login                                                   0.05s  
+
+   PASS  Tests\Feature\TrialBalanceExportTest
+  ✓ trial balance export returns streamed response                                                0.05s  
+  ✓ trial balance export contains csv headers                                                     0.06s  
+  ✓ trial balance export includes root subjects with balances                                     0.09s  
+  ✓ trial balance export uses the current subject level                                           0.07s  
+  ✓ trial balance export remain bed and bes reflect net balance                                   0.07s  
+  ✓ trial balance export route returns csv                                                        0.07s  
+  ✓ trial balance export route requires permission                                                0.07s  
+  ✓ trial balance filters accept the thirty first day of a valid jalali month                     0.08s  
+  ✓ trial balance filters reject a nonexistent jalali date                                        0.08s  
+  ✓ trial balance filters compare converted jalali dates                                          0.08s  
+
+   PASS  Tests\Feature\UserEmployeeLinkTest
+  ✓ index shows create employee button for users without employee                                 0.09s  
+  ✓ index shows employee link when employee exists                                                0.08s  
+  ✓ create employee from user                                                                     0.07s  
+
+   PASS  Tests\Feature\UserImpersonationTest
+  ✓ authorized admin can impersonate a user and return                                            0.08s  
+  ✓ guest cannot start impersonation                                                              0.05s  
+  ✓ guest cannot leave impersonation                                                              0.05s  
+  ✓ stale impersonation session does not render banner for guest                                  0.09s  
+  ✓ impersonation start route only accepts post requests                                          0.27s  
+  ✓ impersonation leave route only accepts post requests                                          0.28s  
+  ✓ unknown target returns not found without changing identity                                    0.06s  
+  ✓ user cannot impersonate itself                                                                0.05s  
+  ✓ user without permission cannot impersonate                                                    0.05s  
+  ✓ roleless user with direct permission can impersonate                                          0.06s  
+  ✓ nested impersonation is forbidden and original session is preserved                           0.07s  
+  ✓ leave route is forbidden when not impersonating                                               0.05s  
+  ✓ take and leave events contain the correct users                                               0.06s  
+  ✓ failed impersonation does not dispatch take event                                             0.06s  
+  ✓ banner is not rendered during a normal authenticated session                                  0.06s  
+  ✓ banner remains visible across impersonated requests                                           0.08s  
+  ✓ unverified users with a company can be impersonated with any eligible role                    0.15s  
+  ✓ users without a company cannot be impersonated                                                0.08s  
+  ✓ logout while impersonating ends the entire authenticated session                              0.06s  
+  ✓ a new impersonation can start after leaving the previous one                                  0.07s  
+  ✓ super admin can impersonate admin without shared company                                      0.06s  
+  ✓ super admin with inherited admin role keeps super admin impersonation access                  0.07s  
+  ✓ no user can impersonate a super admin                                                         0.06s  
+  ✓ user with direct platform access permission cannot be impersonated                            0.06s  
+  ✓ user with platform access inherited from a role cannot be impersonated                        0.06s  
+  ✓ admin can impersonate every non super admin role and roleless users                           0.15s  
+  ✓ company admin can impersonate another admin                                                   0.06s  
+  ✓ accountant can impersonate every non super admin role and roleless users                      0.15s  
+  ✓ accountant cannot impersonate a super admin                                                   0.06s  
+  ✓ accountant can impersonate user with accountant and lower roles                               0.07s  
+  ✓ accountant can impersonate user with multiple lower roles                                     0.07s  
+  ✓ lower roles can impersonate with direct permission                                            0.10s  
+  ✓ company admin cannot impersonate user outside all its companies                               0.07s  
+  ✓ company admin cannot impersonate user who is not in active company                            0.08s  
+  ✓ company admin cannot impersonate user with an inaccessible extra company                      0.06s  
+  ✓ company admin can impersonate user when all target companies are accessible                   0.06s  
+  ✓ platform super admin bypasses company scope for eligible target                               0.06s  
+  ✓ workspace admin list shows buttons for every eligible user                                    0.09s  
+  ✓ accountant list shows buttons for every eligible user                                         0.07s  
+  ✓ management list shows admin action but never super admin action                               0.07s  
+  ✓ wildcard users permission allows an eligible admin to impersonate                             0.06s  
+  ✓ localized roles can impersonate based on permission after locale changes                      0.06s  
+
+   PASS  Tests\Feature\VoidSellInvoiceTest
+  ✓ void route validates required fields                                                          0.19s  
+  ✓ void route accepts the thirty first day of a valid jalali month                               0.17s  
+  ✓ void route rejects a nonexistent jalali date                                                  0.17s  
+  ✓ approved sell invoice can be voided and restores inventory                                    0.17s  
+  ✓ void invoice keeps original sell cost snapshot on items                                       0.24s  
+  ✓ product history adds void invoice quantity to remaining stock                                 1.12s  
+  ✓ product stock can be recalculated from invoices in all companies                              0.13s  
+  ✓ recalculating product stock updates invoice item quantity snapshots                           0.21s  
+  ✓ unapproving void invoice reapplies the original sell inventory effect                         0.18s  
+  ✓ approved sell invoice can be voided from show page without moadian history                    0.20s  
+  ✓ void invoice can only be sent to moadian after original invoice succeeds                      0.20s  
+  ✓ void invoice send button reflects original moadian status                                     0.21s  
+  ✓ sell index can filter only voided sell invoices                                               0.23s  
+  ✓ void index lists a voided service sale                                                        0.15s  
+  ✓ voiding is blocked for unapproved sell invoice                                                0.13s  
+  ✓ voiding is blocked for non sell invoice                                                       0.12s  
+  ✓ voiding is blocked when return sell exists                                                    0.19s  
+  ✓ voiding is blocked when invoice has already been voided                                       0.17s  
+  ✓ voiding is blocked when void date is before original invoice date                             0.15s  
+  ✓ original sell invoice cannot be unapproved while void invoice exists                          0.16s  
+  ✓ void form is blocked for ineligible sell invoice from ui flow                                 0.13s  
+  ✓ show page disables void action for sell invoice with return                                   0.20s  
+  ✓ show pages display bidirectional void links for manual navigation                             0.22s  
+
+   PASS  Tests\Feature\WarehouseDashboardTest
+  ✓ user with warehouse dashboard can view warehouse dashboard                                    0.09s  
+  ✓ user without warehouse dashboard cannot view warehouse dashboard                              0.07s  
+  ✓ service computes inventory kpis and top sellers                                               0.08s  
+  ✓ category filter restricts dashboard scope                                                     0.09s  
+  ✓ status filter returns below reorder items                                                     0.08s  
+  ✓ report min quantity filter is inclusive                                                       0.08s  
+  ✓ report need order filter returns reorder products                                             0.09s  
+
+   PASS  Tests\Feature\WarehouseInvoiceStockTest
+  ✓ buy and sell use selected warehouse and unapproval reverses each change                       0.16s  
+  ✓ return invoices apply and reverse stock in the selected warehouse                             0.22s  
+  ✓ sell approval checks the selected warehouse instead of product total                          0.12s  
+  ✓ recalculate quantity rebuilds each warehouse stock                                            0.16s  
+  ✓ recalculate quantity uses approved beginning inventory instead of previous fiscal year stock  0.18s  
+  ✓ approved beginning inventory adds stock updates cost and creates accounting                   0.11s  
+  ✓ editing beginning inventory reverses old product and warehouse before applying replacement    0.16s  
+  ✓ deleting and recalculating beginning inventory preserve its quantity lifecycle                0.13s  
+  ✓ fiscal year import remaps invoice warehouse                                                   0.21s  
+  ✓ approved sell form validation checks the selected warehouse                                   0.12s  
+  ✓ approved sell edit validation restores only the original selected warehouse quantity          0.14s  
+  ✓ return buy form validation checks selected warehouse stock                                    0.12s  
+  ✓ invoice form rejects missing and cross company warehouse                                      0.09s  
+  ✓ editing pending invoice changes warehouse without changing stock                              0.12s  
+  ✓ editing approved invoice reverses old warehouse quantity before reapplying                    0.15s  
+  ✓ stock mutation rejects an outgoing invoice that would make warehouse negative                 0.10s  
+  ✓ void restores and unapproval removes stock from original sell warehouse                       0.18s  
+  ✓ return service buy request validates the service model                                        0.10s  
+  ✓ buy updates selected warehouse cost before a transfer                                         0.12s  
+  ✓ buy preserves the selected warehouse cost when it differs from the product cost               0.11s  
+  ✓ approving ancillary cost updates the next transfer cost                                       0.14s  
+  ✓ unapproving ancillary cost reverses the next transfer cost                                    0.14s  
+  ✓ reapproving ancillary cost restores the next transfer cost                                    0.16s  
+  ✓ deleting approved ancillary cost reverses the next transfer cost                              0.14s  
+
+   PASS  Tests\Feature\WarehouseTest
+  ✓ index filters warehouses by name code and inventory                                           0.10s  
+  ✓ index disables delete when warehouse has stock                                                0.08s  
+  ✓ index disables delete when warehouse has transfer history                                     0.08s  
+  ✓ destroy rejects warehouse with transfer history                                               0.07s  
+  ✓ transfer history lists transfers and filters by product and date                              0.08s  
+  ✓ transfer records the transferring user and appears in history                                 0.09s  
+  ✓ transfer form can save and start another transfer                                             0.08s  
+  ✓ product create and update ignore legacy warehouse field                                       0.09s  
+  ✓ invoice requires company warehouse                                                            0.07s  
+  ✓ product edit keeps each warehouse balance unchanged                                           0.08s  
+  ✓ transfer never persists negative stock                                                        0.06s  
+  ✓ warehouse only export omits product dependent stock and transfers                             0.06s  
+
+   PASS  Tests\Feature\WorkShiftTest
+  ✓ index lists work shifts for active company                                                    0.09s  
+  ✓ index does not show other company work shifts                                                 0.08s  
+  ✓ index filters by name                                                                         0.06s  
+  ✓ create returns 200                                                                            0.07s  
+  ✓ store creates a work shift and redirects                                                      0.06s  
+  ✓ store validates required fields                                                               0.06s  
+  ✓ store validates time format                                                                   0.06s  
+  ✓ store validates float and break ranges                                                        0.06s  
+  ✓ store sets auto overtime values to zero when disabled                                         0.06s  
+  ✓ edit returns 200                                                                              0.07s  
+  ✓ update persists changes and redirects                                                         0.06s  
+  ✓ update validates required fields                                                              0.06s  
+  ✓ cannot edit other company work shift                                                          0.07s  
+  ✓ destroy deletes work shift and redirects                                                      0.06s  
+  ✓ cannot delete other company work shift                                                        0.06s  
+  ✓ store defaults is active to true when omitted                                                 0.06s  
+  ✓ update can deactivate work shift                                                              0.07s  
+  ✓ update sets auto overtime values to zero when disabled                                        0.06s  
+
+   PASS  Tests\Feature\WorkSiteContractTest
+  ✓ index lists contracts                                                                         0.10s  
+  ✓ index filters by search                                                                       0.07s  
+  ✓ create returns 200                                                                            0.06s  
+  ✓ store creates contract and redirects                                                          0.05s  
+  ✓ store validates required fields                                                               0.06s  
+  ✓ store rejects duplicate code                                                                  0.07s  
+  ✓ store rejects non existent work site                                                          0.05s  
+  ✓ store rejects name exceeding max length                                                       0.06s  
+  ✓ edit returns 200 with existing data                                                           0.07s  
+  ✓ update modifies contract and redirects                                                        0.05s  
+  ✓ update allows same code on same record                                                        0.05s  
+  ✓ update validates required fields                                                              0.06s  
+  ✓ update rejects duplicate code from another record                                             0.06s  
+  ✓ destroy deletes contract and redirects                                                        0.06s  
+  ✓ unauthenticated user is redirected to login                                                   0.05s  
+
+   PASS  Tests\Feature\WorkSiteTest
+  ✓ index lists work sites for active company                                                     0.07s  
+  ✓ index does not show other company work sites                                                  0.09s  
+  ✓ create returns 200                                                                            0.07s  
+  ✓ store creates a work site and redirects                                                       0.06s  
+  ✓ store validates required fields                                                               0.07s  
+  ✓ store rejects duplicate code                                                                  0.08s  
+  ✓ store allows optional fields to be null                                                       0.06s  
+  ✓ edit returns 200                                                                              0.07s  
+  ✓ update modifies work site and redirects                                                       0.06s  
+  ✓ update rejects duplicate code for another record                                              0.07s  
+  ✓ update allows same code for same record                                                       0.06s  
+  ✓ update can deactivate work site                                                               0.06s  
+  ✓ destroy deletes work site and redirects                                                       0.06s  
+  ✓ unauthenticated user is redirected to login                                                   0.05s  
+
+  Tests:    1268 passed (5727 assertions)
+  Duration: 115.29s
+

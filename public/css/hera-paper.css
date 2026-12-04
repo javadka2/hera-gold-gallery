@@ -1,0 +1,34 @@
+/* Shared HERA screen preview and paper output. Never use dark fills for printed pages. */
+@page { size: A4; margin: 8mm; }
+html[data-force-light] { color-scheme: light; }
+body.hera-paper { background: #eae5dc; background-image: none; color: #28231d; font-family: var(--hera-brand-font, Tahoma, Arial, sans-serif); padding: 18px 12px; min-height: 100vh; }
+.hera-paper-toolbar { width: 194mm; max-width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 auto 12px; font-size: 13px; }
+.hera-paper-toolbar button { font: inherit; background: #28231d; color: #fff; padding: 9px 16px; border: 1px solid #a68a56; border-radius: 8px; cursor: pointer; }
+.hera-paper-toolbar button:focus-visible { outline: 2px solid #88652d; outline-offset: 3px; }
+body.hera-paper main { width: 194mm; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 7mm; background: #fff; border: 1px solid #ded7cb; border-radius: 6px; box-shadow: 0 8px 26px #28231d12; overflow-x: auto; }
+.hera-paper-brand { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #b39458; padding-bottom: 5px; margin-bottom: 8px; color: #795a28; font-size: 12px; font-weight: 700; }
+.hera-paper-brand img { width: 44px; height: 44px; object-fit: contain; }
+.hera-paper main :is(h1,h2,h3) { color: #28231d; }
+.hera-paper main :is(td,th) { color: #28231d; overflow-wrap: anywhere; white-space: normal; }
+.hera-paper main :is(td,th)[class*="border"], .hera-paper main [class*="border-black"], .hera-paper main [class*="border-gray-"] { border-color: #b7ad9c; }
+.hera-paper main :is(th, .bg-gray-100,.bg-gray-200,.bg-gray-300) { background-color: #f1e7d2; color: #28231d; }
+.hera-paper main :is(tfoot td,.font-semibold.bg-gray-100) { font-weight: 700; }
+.hera-paper main table { color: #28231d; }
+.hera-paper main tr { break-inside: avoid; }
+.hera-paper main thead { display: table-header-group; }
+.hera-paper main .break-after-page { break-after: page; page-break-after: always; }
+@media (max-width: 760px) {
+  body.hera-paper { padding: 10px 6px; }
+  body.hera-paper main { padding: 12px; }
+  .hera-paper-toolbar { padding-inline: 5px; }
+  .hera-paper main table { min-width: 480px; }
+}
+@media print {
+  html, body.hera-paper { width: auto!important; min-height: 0!important; margin: 0!important; padding: 0!important; background: #fff!important; color: #28231d!important; overflow: visible!important; }
+  body.hera-paper main { width: 100%!important; max-width: none!important; border: 0!important; border-radius: 0!important; padding: 0!important; margin: 0!important; box-shadow: none!important; overflow: visible!important; }
+  .hera-paper-toolbar, #phpdebugbar, .phpdebugbar { display: none!important; }
+  .hera-paper main table { min-width: 0!important; }
+  .hera-paper main :is(td,th) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hera-paper-brand { break-after: avoid; }
+  .hera-paper-brand img { width: 34px; height: 34px; }
+}

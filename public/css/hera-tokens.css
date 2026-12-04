@@ -1,0 +1,14 @@
+/* Shared HERA brand tokens — intentionally no global component overrides. */
+:root {
+    --hera-brand-charcoal: #121212;
+    --hera-brand-gold: #c5a059;
+    --hera-brand-gold-deep: #82612b;
+    --hera-brand-gold-light: #e5c98f;
+    --hera-brand-ivory: #f8f5ef;
+    --hera-brand-white: #ffffff;
+    --hera-brand-ink: #28231d;
+    --hera-brand-muted: #665d51;
+    --hera-brand-border: #ded7cb;
+    --hera-brand-radius: 12px;
+    --hera-brand-font: Vazirmatn, Tahoma, Arial, sans-serif;
+}

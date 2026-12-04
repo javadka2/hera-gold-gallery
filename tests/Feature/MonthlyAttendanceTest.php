@@ -1,0 +1,786 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\PersonnelRequestStatus;
+use App\Enums\PersonnelRequestType;
+use App\Enums\ThursdayStatus;
+use App\Models\AttendanceLog;
+use App\Models\Company;
+use App\Models\Employee;
+use App\Models\MonthlyAttendance;
+use App\Models\PersonnelRequest;
+use App\Models\User;
+use App\Models\WorkShift;
+use App\Models\WorkSite;
+use App\Services\AttendanceService;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
+use Spatie\Permission\Models\Permission;
+use Tests\TestCase;
+
+class MonthlyAttendanceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $user;
+
+    protected int $companyId;
+
+    protected Employee $employee;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $company = Company::factory()->create(['fiscal_year' => 1402]);
+        $this->companyId = $company->id;
+
+        $this->user = User::factory()->create();
+        $company->users()->attach($this->user);
+
+        $this->user->givePermissionTo(
+            Permission::firstOrCreate(['name' => 'attendance.monthly-attendances.*'])
+        );
+
+        $this->actingAs($this->user);
+        request()->cookies->set('active-company-id', $this->companyId);
+        $this->withCookies(['active-company-id' => $this->companyId]);
+
+        $workSite = WorkSite::factory()->create(['company_id' => $this->companyId]);
+        $workShift = WorkShift::factory()->create(['company_id' => $this->companyId]);
+
+        $this->employee = Employee::factory()->create([
+            'company_id' => $this->companyId,
+            'work_site_id' => $workSite->id,
+            'work_shift_id' => $workShift->id,
+        ]);
+    }
+
+    private function makeMonthlyAttendance(array $overrides = []): MonthlyAttendance
+    {
+        return MonthlyAttendance::factory()->create(array_merge([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+        ], $overrides));
+    }
+
+    private function validCreatePayload(array $overrides = []): array
+    {
+        return array_merge([
+            'employee_id' => $this->employee->id,
+            'start_date' => '2025/10/23',  // 1404/08/01 in Jalali (Aban 1404)
+            'duration' => 30,
+        ], $overrides);
+    }
+
+    private function validUpdatePayload(array $overrides = []): array
+    {
+        return array_merge([
+            'work_days' => 22,
+            'present_days' => 20,
+            'absent_days' => 2,
+            'overtime' => 120,
+            'mission' => 1,
+            'paid_leave' => 1,
+            'unpaid_leave' => 0,
+            'friday' => 0,
+            'holiday' => 0,
+        ], $overrides);
+    }
+
+    // ----------------------------------------------------------------
+    // index
+    // ----------------------------------------------------------------
+
+    public function test_index_returns_200(): void
+    {
+        $response = $this->get(route('attendance.monthly-attendances.index'));
+
+        $response->assertStatus(200);
+    }
+
+    public function test_index_lists_records_for_active_company(): void
+    {
+        $this->makeMonthlyAttendance(['year' => 1403, 'month' => 7]);
+        $this->makeMonthlyAttendance(['year' => 1403, 'month' => 8]);
+
+        $response = $this->get(route('attendance.monthly-attendances.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('مهر');
+        $response->assertSee('آبان');
+    }
+
+    public function test_index_filters_by_employee(): void
+    {
+        $workSite2 = WorkSite::factory()->create(['company_id' => $this->companyId]);
+        $other = Employee::factory()->create([
+            'company_id' => $this->companyId,
+            'work_site_id' => $workSite2->id,
+        ]);
+
+        $this->makeMonthlyAttendance(['employee_id' => $this->employee->id, 'year' => 1403, 'month' => 7]);
+        $this->makeMonthlyAttendance(['employee_id' => $other->id, 'year' => 1403, 'month' => 8]);
+
+        $response = $this->get(route('attendance.monthly-attendances.index', ['employee_id' => $this->employee->id]));
+
+        $response->assertStatus(200);
+        $response->assertSee($this->employee->id);
+    }
+
+    public function test_index_does_not_show_other_company_records(): void
+    {
+        $otherCompany = Company::factory()->create();
+        $otherWorkSite = WorkSite::factory()->create(['company_id' => $otherCompany->id]);
+        $otherEmployee = Employee::factory()->create([
+            'company_id' => $otherCompany->id,
+            'work_site_id' => $otherWorkSite->id,
+        ]);
+        MonthlyAttendance::factory()->create([
+            'company_id' => $otherCompany->id,
+            'employee_id' => $otherEmployee->id,
+            'year' => 1403,
+            'month' => 7,
+        ]);
+
+        $response = $this->get(route('attendance.monthly-attendances.index'));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('monthlyAttendances', fn ($rows) => ! $rows->pluck('employee_id')->contains($otherEmployee->id));
+    }
+
+    // ----------------------------------------------------------------
+    // bulk store
+    // ----------------------------------------------------------------
+
+    private function validBulkPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'employee_ids' => [$this->employee->id],
+            'start_date' => '2025/10/23',
+            'duration' => 30,
+        ], $overrides);
+    }
+
+    public function test_bulk_create_returns_200(): void
+    {
+        $response = $this->get(route('attendance.monthly-attendances.bulk-create'));
+
+        $response->assertStatus(200);
+    }
+
+    public function test_bulk_store_creates_attendance_for_each_selected_employee(): void
+    {
+        $workSite2 = WorkSite::factory()->create(['company_id' => $this->companyId]);
+        $workShift2 = WorkShift::factory()->create(['company_id' => $this->companyId]);
+        $employee2 = Employee::factory()->create([
+            'company_id' => $this->companyId,
+            'work_site_id' => $workSite2->id,
+            'work_shift_id' => $workShift2->id,
+        ]);
+
+        $response = $this->post(
+            route('attendance.monthly-attendances.bulk-store'),
+            $this->validBulkPayload(['employee_ids' => [$this->employee->id, $employee2->id]])
+        );
+
+        $response->assertRedirect(route('attendance.monthly-attendances.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('monthly_attendances', [
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+        ]);
+        $this->assertDatabaseHas('monthly_attendances', [
+            'company_id' => $this->companyId,
+            'employee_id' => $employee2->id,
+        ]);
+    }
+
+    public function test_bulk_store_only_creates_for_selected_employees(): void
+    {
+        $workSite2 = WorkSite::factory()->create(['company_id' => $this->companyId]);
+        $workShift2 = WorkShift::factory()->create(['company_id' => $this->companyId]);
+        $unselectedEmployee = Employee::factory()->create([
+            'company_id' => $this->companyId,
+            'work_site_id' => $workSite2->id,
+            'work_shift_id' => $workShift2->id,
+        ]);
+
+        $this->post(
+            route('attendance.monthly-attendances.bulk-store'),
+            $this->validBulkPayload(['employee_ids' => [$this->employee->id]])
+        );
+
+        $this->assertDatabaseHas('monthly_attendances', [
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+        ]);
+        $this->assertDatabaseMissing('monthly_attendances', [
+            'company_id' => $this->companyId,
+            'employee_id' => $unselectedEmployee->id,
+        ]);
+    }
+
+    public function test_bulk_store_validates_employee_ids_required(): void
+    {
+        $response = $this->post(
+            route('attendance.monthly-attendances.bulk-store'),
+            ['start_date' => '2025/10/23', 'duration' => 30]
+        );
+
+        $response->assertSessionHasErrors(['employee_ids']);
+    }
+
+    public function test_bulk_store_validates_start_date_required(): void
+    {
+        $response = $this->post(
+            route('attendance.monthly-attendances.bulk-store'),
+            ['employee_ids' => [$this->employee->id], 'duration' => 30]
+        );
+
+        $response->assertSessionHasErrors(['start_date']);
+    }
+
+    public function test_bulk_store_validates_duration_range(): void
+    {
+        $response = $this->post(
+            route('attendance.monthly-attendances.bulk-store'),
+            $this->validBulkPayload(['duration' => 10])
+        );
+
+        $response->assertSessionHasErrors(['duration']);
+    }
+
+    public function test_bulk_store_rejects_nonexistent_employee_id(): void
+    {
+        $response = $this->post(
+            route('attendance.monthly-attendances.bulk-store'),
+            $this->validBulkPayload(['employee_ids' => [99999]])
+        );
+
+        $response->assertSessionHasErrors(['employee_ids.0']);
+    }
+
+    // ----------------------------------------------------------------
+    // create / store
+    // ----------------------------------------------------------------
+
+    public function test_create_returns_200(): void
+    {
+        $response = $this->get(route('attendance.monthly-attendances.create'));
+
+        $response->assertStatus(200);
+    }
+
+    public function test_store_creates_record_and_redirects(): void
+    {
+        $payload = $this->validCreatePayload();
+
+        $response = $this->post(route('attendance.monthly-attendances.store'), $payload);
+
+        $response->assertRedirect(route('attendance.monthly-attendances.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('monthly_attendances', [
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+        ]);
+    }
+
+    public function test_store_validates_required_fields(): void
+    {
+        $response = $this->post(route('attendance.monthly-attendances.store'), []);
+
+        $response->assertSessionHasErrors(['employee_id', 'start_date', 'duration']);
+    }
+
+    public function test_store_validates_duration_range(): void
+    {
+        $payload = $this->validCreatePayload(['duration' => 10]);
+
+        $response = $this->post(route('attendance.monthly-attendances.store'), $payload);
+
+        $response->assertSessionHasErrors(['duration']);
+    }
+
+    public function test_store_calculates_attendance_with_logs(): void
+    {
+        // Create 5 present days and 1 absent day within the period
+        $baseDate = Carbon::create(2025, 10, 23); // start of the test period
+
+        for ($i = 0; $i < 5; $i++) {
+            $day = $baseDate->copy()->addDays($i);
+            // Skip Fridays in log creation
+            if ($day->dayOfWeek === Carbon::FRIDAY) {
+                continue;
+            }
+            AttendanceLog::factory()->create([
+                'company_id' => $this->companyId,
+                'employee_id' => $this->employee->id,
+                'log_date' => $day->toDateString(),
+                'entry_time' => '08:00:00',
+                'exit_time' => '17:00:00',
+                'worked' => 480,
+            ]);
+        }
+
+        $this->post(route('attendance.monthly-attendances.store'), $this->validCreatePayload());
+
+        $record = MonthlyAttendance::where('company_id', $this->companyId)
+            ->where('employee_id', $this->employee->id)
+            ->first();
+
+        $this->assertNotNull($record);
+        $this->assertGreaterThan(0, $record->work_days);
+    }
+
+    // ----------------------------------------------------------------
+    // show
+    // ----------------------------------------------------------------
+
+    public function test_show_returns_200(): void
+    {
+        $attendance = $this->makeMonthlyAttendance(['year' => 1403, 'month' => 7]);
+
+        $response = $this->get(route('attendance.monthly-attendances.show', $attendance));
+
+        $response->assertStatus(200);
+        $response->assertSee('مهر');
+    }
+
+    public function test_admin_and_employee_monthly_attendance_show_all_log_statuses(): void
+    {
+        $attendance = $this->makeMonthlyAttendance([
+            'year' => 1403,
+            'month' => 10,
+            'start_date' => '2025-01-06',
+            'duration' => 1,
+        ]);
+
+        AttendanceLog::factory()->create([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+            'monthly_attendance_id' => $attendance->id,
+            'log_date' => '2025-01-06',
+            'entry_time' => '08:00:00',
+            'exit_time' => '12:00:00',
+            'worked' => 360,
+            'remote_work' => 120,
+            'paid_leave' => 60,
+        ]);
+
+        $this->employee->update(['user_id' => $this->user->id]);
+        $this->user->givePermissionTo(
+            Permission::firstOrCreate(['name' => 'employee-portal.dashboard'])
+        );
+
+        $responses = [
+            $this->get(route('attendance.monthly-attendances.show', $attendance)),
+            $this->get(route('employee-portal.monthly-attendances.show', $attendance)),
+        ];
+
+        foreach ($responses as $response) {
+            $response->assertOk();
+            $response->assertSeeHtml('<span class="badge badge-info badge-sm">'.__('Paid Leave').'</span>');
+            $response->assertSeeHtml('<span class="badge badge-primary badge-sm">'.__('Remote Work').'</span>');
+            $response->assertSeeHtml('<span class="badge badge-success badge-sm">'.__('Present').'</span>');
+        }
+    }
+
+    // ----------------------------------------------------------------
+    // edit / update
+    // ----------------------------------------------------------------
+
+    public function test_edit_returns_200(): void
+    {
+        $attendance = $this->makeMonthlyAttendance(['year' => 1403, 'month' => 1]);
+
+        $response = $this->get(route('attendance.monthly-attendances.edit', $attendance));
+
+        $response->assertStatus(200);
+    }
+
+    public function test_update_saves_changes_and_redirects(): void
+    {
+        $attendance = $this->makeMonthlyAttendance(['year' => 1403, 'month' => 1]);
+        $payload = $this->validUpdatePayload(['present_days' => 18, 'absent_days' => 4]);
+
+        $response = $this->put(route('attendance.monthly-attendances.update', $attendance), $payload);
+
+        $response->assertRedirect(route('attendance.monthly-attendances.show', $attendance));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('monthly_attendances', [
+            'id' => $attendance->id,
+            'present_days' => 18,
+            'absent_days' => 4,
+        ]);
+    }
+
+    public function test_update_validates_required_fields(): void
+    {
+        $attendance = $this->makeMonthlyAttendance(['year' => 1403, 'month' => 1]);
+
+        $response = $this->put(route('attendance.monthly-attendances.update', $attendance), []);
+
+        $response->assertSessionHasErrors(['work_days', 'present_days', 'absent_days']);
+    }
+
+    // ----------------------------------------------------------------
+    // destroy
+    // ----------------------------------------------------------------
+
+    public function test_destroy_deletes_and_redirects(): void
+    {
+        $attendance = $this->makeMonthlyAttendance(['year' => 1403, 'month' => 1]);
+
+        $response = $this->delete(route('attendance.monthly-attendances.destroy', $attendance));
+
+        $response->assertRedirect(route('attendance.monthly-attendances.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('monthly_attendances', ['id' => $attendance->id]);
+    }
+
+    // ----------------------------------------------------------------
+    // recalculate
+    // ----------------------------------------------------------------
+
+    public function test_recalculate_updates_record(): void
+    {
+        $attendance = $this->makeMonthlyAttendance([
+            'year' => 1403,
+            'month' => 8,
+            'present_days' => 0,
+            'absent_days' => 22,
+        ]);
+
+        // Add a log for the first day of the period
+        AttendanceLog::factory()->create([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+            'log_date' => '2024-10-22', // 1403/08/01
+            'entry_time' => '08:00:00',
+            'exit_time' => '17:00:00',
+            'worked' => 480,
+        ]);
+
+        $response = $this->post(route('attendance.monthly-attendances.recalculate', $attendance), [
+            'start_date' => '1403/08/01',
+            'duration' => 30,
+        ]);
+        $response->assertSessionHas('success');
+
+        $newMonthlyAttendances = MonthlyAttendance::where('start_date', '2024-10-22')->where('duration', 30)->get();
+
+        $this->assertNotEquals($attendance, $newMonthlyAttendances);
+
+        $notFoundResponse = $this->get(route('attendance.monthly-attendances.show', $attendance));
+        $notFoundResponse->assertNotFound();
+    }
+
+    public function test_recalculate_all_recalculates_each_linked_attendance_log(): void
+    {
+        $this->user->givePermissionTo(
+            Permission::firstOrCreate(['name' => 'attendance.attendance-logs.recalculate-all'])
+        );
+
+        $workShift = WorkShift::factory()->create([
+            'company_id' => $this->companyId,
+            'start_time' => '08:00:00',
+            'end_time' => '17:00:00',
+            'break' => 60,
+            'float' => 0,
+            'max_auto_overtime' => 120,
+        ]);
+
+        $this->employee->update(['work_shift_id' => $workShift->id]);
+
+        $attendance = $this->makeMonthlyAttendance([
+            'year' => 1403,
+            'month' => 8,
+            'start_date' => '2024-10-22',
+            'duration' => 30,
+        ]);
+
+        $firstLog = AttendanceLog::factory()->create([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+            'monthly_attendance_id' => $attendance->id,
+            'log_date' => '2024-10-22',
+            'entry_time' => '08:00:00',
+            'exit_time' => '17:07:00',
+            'worked' => 1,
+            'delay' => 12,
+            'early_leave' => 9,
+            'overtime' => 7,
+            'auto_overtime' => 5,
+        ]);
+
+        $secondLog = AttendanceLog::factory()->create([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+            'monthly_attendance_id' => $attendance->id,
+            'log_date' => '2024-10-23',
+            'entry_time' => '08:15:00',
+            'exit_time' => '17:00:00',
+            'worked' => 2,
+            'delay' => 0,
+            'early_leave' => 3,
+            'overtime' => 4,
+            'auto_overtime' => 6,
+        ]);
+
+        $response = $this->post(route('attendance.attendance-logs.recalculate-all', $attendance));
+
+        $response->assertRedirect(route('attendance.monthly-attendances.show', $attendance));
+        $response->assertSessionHas('success', __('All monthly Attendance logs recalculated successfully.'));
+
+        $this->assertDatabaseHas('attendance_logs', [
+            'id' => $firstLog->id,
+            'worked' => 547,
+            'delay' => 0,
+            'early_leave' => 0,
+            'overtime' => 7,
+            'auto_overtime' => 0,
+        ]);
+
+        $this->assertDatabaseHas('attendance_logs', [
+            'id' => $secondLog->id,
+            'worked' => 525,
+            'delay' => 15,
+            'early_leave' => 0,
+            'overtime' => 0,
+            'auto_overtime' => 0,
+        ]);
+    }
+
+    // ----------------------------------------------------------------
+    // AttendanceService unit-style tests
+    // ----------------------------------------------------------------
+
+    public function test_attendance_service_counts_present_and_absent_days(): void
+    {
+        $service = new AttendanceService;
+        $startDate = Carbon::create(2025, 1, 6); // A Monday (not Friday)
+
+        // Build 5 working day logs: 3 present, 2 absent
+        $logs = new Collection;
+
+        foreach ([0, 1, 2] as $offset) {
+            $day = $startDate->copy()->addDays($offset);
+            if ($day->dayOfWeek === Carbon::FRIDAY) {
+                continue;
+            }
+            $log = new AttendanceLog([
+                'log_date' => $day->toDateString(),
+                'entry_time' => '08:00:00',
+                'exit_time' => '17:00:00',
+                'worked' => 480,
+                'overtime' => 0,
+                'delay' => 0,
+                'mission' => 0,
+                'paid_leave' => 0,
+                'unpaid_leave' => 0,
+                'is_friday' => false,
+                'is_holiday' => false,
+            ]);
+            $log->setAttribute('log_date', $day->toDateString());
+            $logs->push($log);
+        }
+
+        $totals = $service->computeTotals($startDate, 5, $logs, []);
+
+        $this->assertEquals(3, $totals['present_days']);
+    }
+
+    public function test_attendance_service_includes_fridays_from_work_days(): void
+    {
+        $service = new AttendanceService;
+
+        // Find a Friday
+        $friday = Carbon::now()->next(Carbon::FRIDAY);
+
+        $totals = $service->computeTotals($friday, 1, new Collection, []);
+
+        $this->assertEquals(1, $totals['work_days']);
+        $this->assertEquals(0, $totals['absent_days']);
+    }
+
+    public function test_attendance_service_includes_public_holidays_from_work_days(): void
+    {
+        $service = new AttendanceService;
+
+        $monday = Carbon::create(2025, 1, 6); // Known Monday
+        $holiday = $monday->toDateString();
+
+        $totals = $service->computeTotals($monday, 1, new Collection, [$holiday]);
+
+        $this->assertEquals(1, $totals['work_days']);
+        $this->assertEquals(0, $totals['absent_days']);
+    }
+
+    public function test_attendance_service_counts_overtime(): void
+    {
+        $service = new AttendanceService;
+        $monday = Carbon::create(2025, 1, 6);
+
+        // 600 worked minutes = 480 standard + 120 overtime (already stored on the log)
+        $log = new AttendanceLog([
+            'worked' => 600,
+            'overtime' => 120,
+            'delay' => 0,
+            'mission' => 0,
+            'paid_leave' => 0,
+            'unpaid_leave' => 0,
+            'is_friday' => false,
+            'is_holiday' => false,
+        ]);
+        $log->log_date = $monday;
+
+        $totals = $service->computeTotals($monday, 1, new Collection([$log]), []);
+
+        $this->assertEquals(120, $totals['overtime']);
+    }
+
+    public function test_attendance_service_sums_auto_overtime_and_remote_work_minutes(): void
+    {
+        $service = new AttendanceService;
+        $startDate = Carbon::create(2025, 1, 6); // Monday
+
+        $first = new AttendanceLog([
+            'worked' => 480,
+            'overtime' => 60,
+            'auto_overtime' => 90,
+            'remote_work' => 30,
+            'delay' => 0,
+            'early_leave' => 0,
+            'mission' => 0,
+            'paid_leave' => 0,
+            'unpaid_leave' => 0,
+            'is_friday' => false,
+            'is_holiday' => false,
+        ]);
+        $first->setAttribute('log_date', $startDate->toDateString());
+
+        $second = new AttendanceLog([
+            'worked' => 480,
+            'overtime' => 0,
+            'auto_overtime' => 30,
+            'remote_work' => 120,
+            'delay' => 15,
+            'early_leave' => 45,
+            'mission' => 0,
+            'paid_leave' => 0,
+            'unpaid_leave' => 0,
+            'is_friday' => false,
+            'is_holiday' => false,
+        ]);
+        $second->setAttribute('log_date', $startDate->copy()->addDay()->toDateString());
+
+        $totals = $service->computeTotals($startDate, 2, new Collection([$first, $second]), []);
+
+        $this->assertEquals(2, $totals['present_days']);
+        $this->assertEquals(60, $totals['overtime']);
+        $this->assertEquals(120, $totals['auto_overtime']);
+        $this->assertEquals(150, $totals['remote_work']);
+        $this->assertEquals(60, $totals['undertime']);
+    }
+
+    public function test_attendance_service_does_not_count_thursday_holiday_as_absent(): void
+    {
+        $service = new AttendanceService;
+        $thursday = Carbon::create(2025, 1, 9); // Thursday
+        $workShift = WorkShift::factory()->make([
+            'thursday_status' => ThursdayStatus::HOLIDAY,
+        ]);
+
+        $totals = $service->computeTotals($thursday, 1, new Collection, [], $workShift);
+
+        $this->assertEquals(1, $totals['work_days']);
+        $this->assertEquals(0, $totals['present_days']);
+        $this->assertEquals(0, $totals['absent_days']);
+        $this->assertEquals(0, $totals['holiday']);
+    }
+
+    public function test_attendance_service_counts_regular_missing_day_as_absent(): void
+    {
+        $service = new AttendanceService;
+        $monday = Carbon::create(2025, 1, 6);
+
+        $totals = $service->computeTotals($monday, 1, new Collection, []);
+
+        $this->assertEquals(1, $totals['work_days']);
+        $this->assertEquals(0, $totals['present_days']);
+        $this->assertEquals(1, $totals['absent_days']);
+    }
+
+    public function test_daily_leave_without_pay_is_neither_present_nor_absent_and_has_no_undertime(): void
+    {
+        $workShift = $this->employee->workShift;
+        $workShift->update(['start_time' => '08:00:00', 'end_time' => '16:00:00', 'float' => 0]);
+
+        $request = PersonnelRequest::factory()->create([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+            'request_type' => PersonnelRequestType::LEAVE_WITHOUT_PAY,
+            'start_date' => '2025-01-06 08:00:00',
+            'end_date' => '2025-01-06 16:00:00',
+            'status' => PersonnelRequestStatus::APPROVED,
+        ]);
+
+        $service = new AttendanceService;
+        $service->syncPersonnelRequestLogs($request);
+
+        $log = AttendanceLog::where('employee_id', $this->employee->id)->whereDate('log_date', '2025-01-06')->firstOrFail();
+        $totals = $service->computeTotals(Carbon::parse('2025-01-06'), 1, new Collection([$log]), [], $workShift->fresh());
+
+        $this->assertSame(480, $log->unpaid_leave);
+        $this->assertSame(0, $log->delay + $log->early_leave);
+        $this->assertSame(0, $totals['present_days']);
+        $this->assertSame(0, $totals['absent_days']);
+        $this->assertSame(0, $totals['undertime']);
+        $this->assertSame(480, $totals['unpaid_leave']);
+        $this->assertSame(1, $totals['unpaid_leave_days']);
+    }
+
+    public function test_hourly_leave_without_pay_is_present_without_leave_undertime(): void
+    {
+        $workShift = $this->employee->workShift;
+        $workShift->update(['start_time' => '08:00:00', 'end_time' => '16:00:00', 'float' => 0]);
+
+        AttendanceLog::factory()->create([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+            'log_date' => '2025-01-06',
+            'entry_time' => '10:00:00',
+            'exit_time' => '16:00:00',
+        ]);
+
+        $request = PersonnelRequest::factory()->create([
+            'company_id' => $this->companyId,
+            'employee_id' => $this->employee->id,
+            'request_type' => PersonnelRequestType::LEAVE_WITHOUT_PAY_HOURLY,
+            'start_date' => '2025-01-06 08:00:00',
+            'end_date' => '2025-01-06 10:00:00',
+            'status' => PersonnelRequestStatus::APPROVED,
+        ]);
+
+        $service = new AttendanceService;
+        $service->syncPersonnelRequestLogs($request);
+
+        $log = AttendanceLog::where('employee_id', $this->employee->id)->whereDate('log_date', '2025-01-06')->firstOrFail();
+        $totals = $service->computeTotals(Carbon::parse('2025-01-06'), 1, new Collection([$log]), [], $workShift->fresh());
+
+        $this->assertSame(120, $log->unpaid_leave);
+        $this->assertSame(0, $log->delay + $log->early_leave);
+        $this->assertSame(1, $totals['present_days']);
+        $this->assertSame(0, $totals['absent_days']);
+        $this->assertSame(0, $totals['undertime']);
+        $this->assertSame(120, $totals['unpaid_leave']);
+        $this->assertSame(0, $totals['unpaid_leave_days']);
+    }
+}

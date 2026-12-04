@@ -1,0 +1,88 @@
+name: Build Windows Desktop App
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch: {}   # lets you trigger a build manually from the Actions tab
+
+jobs:
+  build-windows:
+    runs-on: windows-latest        # build natively on Windows — no wine, signing works
+    permissions:
+      contents: write              # needed if you attach the .exe to a GitHub Release
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Same logic as your Docker workflow so the versions always match.
+      # bash is available on windows-latest (Git Bash).
+      - name: Determine app version
+        id: app-version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(date -u +'%Y.%m.%d')"
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'        # MATCH the PHP version your app uses — NativePHP
+                                    # ships the matching PHP binary based on this
+          extensions: dom, gd, curl, libxml, mbstring, zip, fileinfo, intl, sqlite3, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'nativephp/electron/package-lock.json'
+
+      - name: Install NativePHP dependencies
+        working-directory: nativephp/electron
+        run: npm ci
+
+      - name: Build NativePHP Electron plugin
+        working-directory: nativephp/electron
+        run: npm run plugin:build
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build     # remove this step if your app has no Vite/JS build
+
+      - name: Prepare Laravel
+        run: |
+          copy .env.example .env
+          php artisan key:generate
+
+      - name: Build NativePHP app for Windows
+        run: php artisan native:build win
+        env:
+          APP_VERSION: ${{ steps.app-version.outputs.version }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: freeamir-windows
+          path: nativephp/electron/dist/**          # NativePHP outputs installers here; adjust if needed
+
+      # Optional: attach the installer to a GitHub Release when you push a v* tag
+      # - name: Publish to GitHub Release
+      #   if: startsWith(github.ref, 'refs/tags/v')
+      #   uses: softprops/action-gh-release@v2
+      #   with:
+      #     files: dist/**

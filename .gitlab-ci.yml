@@ -1,0 +1,93 @@
+stages:
+  - test
+  - deploy_develop
+
+cache:
+  paths:
+    - vendor/
+    - node_modules/
+    - composer.phar
+
+test:
+  stage: test
+  tags:
+    - docker-runner
+  
+  image:
+    name: ghcr.io/jooyeshgar/freeamir-app:latest
+    pull_policy: if-not-present
+    entrypoint: [""] 
+  
+  services:
+    - name: mariadb:11
+      alias: mariadb
+      pull_policy: if-not-present
+
+  variables:
+    MARIADB_DATABASE: testing_db
+    MARIADB_USER: test_user
+    MARIADB_PASSWORD: test_password
+    MARIADB_ROOT_PASSWORD: root_password
+    
+    DB_CONNECTION: mysql
+    DB_HOST: mariadb
+    DB_PORT: 3306
+    DB_DATABASE: testing_db
+    DB_USERNAME: test_user
+    DB_PASSWORD: test_password
+
+  before_script:
+    - cp .env.ci .env
+    - mkdir -p .composer
+    
+    - |
+      if [ ! -f composer.phar ]; then
+        echo "Downloading composer.phar directly..."
+        php -r "copy('https://getcomposer.org/download/latest-stable/composer.phar', 'composer.phar');"
+      else
+        echo "Using cached composer.phar"
+      fi
+
+    - php composer.phar install --no-scripts --ignore-platform-reqs --no-interaction
+    
+    - |
+      echo "Waiting for MariaDB..."
+      for i in $(seq 1 30); do
+        if php -r "try { new PDO('mysql:host=mariadb;port=3306', 'test_user', 'test_password'); echo 'OK'; exit(0); } catch(Exception \$e) { exit(1); }" 2>/dev/null; then
+          echo "MariaDB is ready!"
+          break
+        fi
+        echo "Attempt $i: waiting..."
+        sleep 2
+      done
+
+    - mkdir -p public/build
+    - |
+      echo '{
+        "resources/css/app.css": {
+          "file": "app.css",
+          "src": "resources/css/app.css"
+        },
+        "resources/js/app.js": {
+          "file": "app.js",
+          "src": "resources/js/app.js"
+        }
+      }' > public/build/manifest.json
+
+    - php artisan key:generate || true
+    - php artisan migrate:fresh --seed
+
+  script:
+    - php artisan test --colors=never
+
+
+deploy_develop:
+  stage: deploy_develop
+  when: manual
+  only:
+    - main
+
+  before_script: []
+  after_script: []
+  script:
+    - ./vendor/bin/envoy run deploy

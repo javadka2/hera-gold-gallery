@@ -1,0 +1,128 @@
+@page {
+    header: html_reportHeader;
+    footer: html_reportFooter;
+}
+
+body {
+    color: #28231d;
+}
+
+.report-header {
+    width: 100%;
+}
+
+.report-header .title {
+    font-size: 12pt;
+    font-weight: bold;
+    width: 34%;
+    text-align: center;
+    color: #28231d;
+}
+
+.report-header .date {
+    font-size: 7pt;
+    width: 33%;
+    text-align: left;
+    color: #665d51;
+}
+
+.report-header .company {
+    font-size: 10pt;
+    width: 33%;
+    font-weight: bold;
+    text-align: right;
+}
+
+.filters {
+    font-size: 7pt;
+    margin-top: 4pt;
+    margin-bottom: 8pt;
+    color: #665d51;
+    background-color: #f8f5ef;
+    padding: 2pt;
+}
+
+.filters .chip {
+    font-weight: bold;
+    color: #28231d;
+}
+
+table.report {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+li:nth-child(odd) {
+    background-color: #faf7f1;
+}
+
+tr:nth-child(even) {
+    background-color: #faf7f1;
+}
+
+table.report thead th {
+    background-color: #e9dfcc;
+    color: #28231d;
+    border: 0.5pt solid #b7ad9c;
+    padding: 2pt;
+    text-align: center;
+    font-weight: bold;
+    font-size: 8pt;
+}
+
+table.report tbody td {
+    padding: 2pt;
+    font-size: 8pt;
+    text-align: center;
+}
+
+table.report .col-name,
+table.report .col-category {
+    width: 15%;
+    text-align: right;
+}
+
+table.report .col-desc {
+    width: 30%;
+}
+
+table.report .col-index {
+    font-size: 6pt;
+    width: 6mm;
+}
+
+table.report th.col-index {
+    text-rotate: 90;
+}
+
+table.report tbody tr.total-row td {
+    font-weight: bold;
+    font-size: 7pt;
+    background-color: #f1e7d2;
+    border-top: 1pt solid #e9dfcc;
+}
+
+table.report tbody tr.total-row td.total-label {
+    text-align: center;
+}
+
+.empty {
+    text-align: center;
+    padding: 5pt;
+    color: #e9dfcc;
+}
+
+.page-footer {
+    border-top: 1pt solid #e9dfcc;
+    width: 100%;
+    font-size: 7pt;
+    text-align: center;
+    padding: 2pt;
+    color: #665d51;
+}
+.report-header { border-bottom: 1pt solid #b39458; }
+.report-header .brand { color: #795a28; font-size: 8pt; font-weight: bold; }
+table.report tbody td { border-bottom: .35pt solid #ded7cb; }
+.page-footer { color: #665d51; border-color: #b39458; }
+.empty { color: #665d51; }

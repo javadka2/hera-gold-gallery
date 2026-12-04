@@ -1,0 +1,50 @@
+<x-app-layout :title="__('Create Monthly Attendance')">
+    <div class="card bg-base-100 shadow-xl">
+        <form action="{{ route('attendance.monthly-attendances.store') }}" method="POST">
+            @csrf
+            <div class="card-body">
+                <h2 class="card-title">{{ __('Calculate Monthly Attendance') }}</h2>
+                <x-show-message-bags />
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    {{-- Employee --}}
+                    <div class="md:col-span-2">
+                        <x-select name="employee_id" id="employee_id" title="{{ __('Employee') }}" :options="$employees->mapWithKeys(fn($e) => [$e->id => $e->first_name . ' ' . $e->last_name])->toArray()" :selected="old('employee_id')" required />
+                    </div>
+
+                    {{-- Start Date (beginning of the previous Jalali month) --}}
+                    <div>
+                        <x-date-picker name="start_date" id="start_date" title="{{ __('Start Date') }}" :value="old('start_date')" :hint="__('First day of the Jalali month (e.g. 1404/01/01)')" required />
+                    </div>
+
+                    {{-- Duration in days --}}
+                    <div>
+                        <x-input name="duration" id="duration" type="number" title="{{ __('Month Duration (days)') }}" :value="old('duration', 30)" placeholder="29, 30 or 31"
+                            hint="{{ __('Number of calendar days in this Jalali month (29–31)') }}" required />
+                    </div>
+
+                </div>
+
+                {{-- Shift reference card --}}
+                <div class="alert alert-info mt-4 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>
+                        {{ __('The working shift and daily hours are determined by the shift assigned to the selected employee. Fridays and public holidays are excluded from work days.') }}
+                    </span>
+                </div>
+
+                <div class="card-actions justify-end mt-4">
+                    <a href="{{ route('attendance.monthly-attendances.index') }}" class="btn btn-ghost">
+                        {{ __('Cancel') }}
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {{ __('Calculate & Save') }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</x-app-layout>

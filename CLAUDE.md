@@ -1,0 +1,1 @@
+Before anything read `AGENTS.md`.
