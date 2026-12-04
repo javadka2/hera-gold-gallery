@@ -21,7 +21,6 @@ return new class extends Migration {
             ->filter()->unique()->values();
         $customerIds = DB::table('invoices')->whereIn('invoice_type', [2, 4])->pluck('customer_id')
             ->merge(DB::table('gold_deals')->pluck('customer_id'))
-            ->merge(DB::table('gold_weight_ledger_entries')->pluck('customer_id'))
             ->filter()->unique()->values();
 
         if ($supplierIds->isNotEmpty()) {
