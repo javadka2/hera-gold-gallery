@@ -75,7 +75,13 @@ class HeraWorkspaceNavigationTest extends TestCase
             $html = Blade::render('<x-hera-mode-links :workspace="$workspace" />', ['workspace' => $workspace]);
 
             $this->assertSame(1, substr_count($html, 'aria-current="page"'));
-            $this->assertStringContainsString('href="'.route($route).'" aria-current="page"', $html);
+
+            $activeLinkPattern = '/<a\\b(?=[^>]*\\bhref="'.preg_quote(route($route), '/').'")(?=[^>]*\\baria-current="page")[^>]*>/s';
+            $this->assertSame(
+                1,
+                preg_match($activeLinkPattern, $html),
+                "Expected the {$workspace} workspace link to be marked as active."
+            );
         }
     }
 }
