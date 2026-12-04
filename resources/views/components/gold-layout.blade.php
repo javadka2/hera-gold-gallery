@@ -35,10 +35,6 @@
             <nav class="hera-nav">
                 @include('gold.partials.navigation')
             </nav>
-            <div class="hera-sidebar-bottom">
-                <span class="hera-test-dot" aria-hidden="true"></span>
-                <div><strong>نسخه آزمایشی 0.6</strong><small>فقط برای تست با داده ساختگی</small></div>
-            </div>
         </aside>
         <div class="hera-workspace">
             <x-header :title="$title" workspace="gold" drawer-id="hera-nav-toggle" />

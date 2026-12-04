@@ -7,6 +7,7 @@ use App\Http\Requests\StoreCustomerRequest;
 use App\Models\Cheque;
 use App\Models\Customer;
 use App\Models\Gold\GoldDeal;
+use App\Models\Gold\GoldCrmFollowup;
 use App\Models\CustomerGroup;
 use App\Models\Invoice;
 use App\Models\Transaction;
@@ -189,7 +190,15 @@ class CustomerController extends Controller
             ->paginate(15, ['*'], 'cheques_page')
             ->withQueryString();
 
-        return view('customers.show', compact('customer', 'orders', 'cheques', 'subjectBalance', 'goldSaleCount'));
+        $followups = GoldCrmFollowup::where('company_id', getActiveLegacyCompany())
+            ->where('customer_id', $customer->id)
+            ->orderByDesc('recurs_annually')
+            ->orderBy('event_month')
+            ->orderBy('event_day')
+            ->orderBy('due_date')
+            ->get();
+
+        return view('customers.show', compact('customer', 'orders', 'cheques', 'subjectBalance', 'goldSaleCount', 'followups'));
     }
 
     public function export(ReportExportService $reportExportService): StreamedResponse
