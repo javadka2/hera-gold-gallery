@@ -18,7 +18,7 @@
                             <td class="font-semibold">{{ $supplier->name }}</td>
                             <td>{{ $supplier->group?->name ?? '—' }}</td>
                             <td dir="ltr">{{ $supplier->mobile ?: ($supplier->phone ?: '—') }}</td>
-                            <td>{{ $supplier->subject?->formattedCode() ?? '—' }}</td>
+                            <td>{{ $supplier->subject?->code ?? '—' }}</td>
                             <td><a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-outline">ویرایش</a></td>
                         </tr>
                     @empty

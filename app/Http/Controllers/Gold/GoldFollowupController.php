@@ -7,7 +7,7 @@ use App\Models\Customer;
 use App\Models\Gold\GoldCrmFollowup;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Rule;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 

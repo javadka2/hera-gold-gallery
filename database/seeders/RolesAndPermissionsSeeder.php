@@ -76,7 +76,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Customers
             'customers' => [...self::CRUD, 'export', 'import', 'import.store'],
-            'suppliers' => self::CRUD_NO_SHOW,
+            'suppliers' => ['index', 'create', 'store', 'edit', 'update'],
             'customer-groups' => self::CRUD,
 
             // CRM

@@ -40,11 +40,14 @@ return new class extends Migration {
                 ['updated_at' => now(), 'created_at' => now()]
             );
         }
-        $roleIds = DB::table($tables['roles'])->where('guard_name', 'web')
-            ->whereIn('name', ['Super-Admin', __('Admin'), __('Accountant'), __('Seller')])->pluck('id');
-        $permissionIds = DB::table($tables['permissions'])->where('guard_name', 'web')->whereIn('name', $names)->pluck('id');
         $permissionKey = config('permission.column_names.permission_pivot_key') ?? 'permission_id';
         $roleKey = config('permission.column_names.role_pivot_key') ?? 'role_id';
+        $customerIndexId = DB::table($tables['permissions'])->where('guard_name', 'web')
+            ->where('name', 'customers.index')->value('id');
+        $roleIds = $customerIndexId
+            ? DB::table($tables['role_has_permissions'])->where($permissionKey, $customerIndexId)->pluck($roleKey)
+            : collect();
+        $permissionIds = DB::table($tables['permissions'])->where('guard_name', 'web')->whereIn('name', $names)->pluck('id');
         foreach ($roleIds as $roleId) {
             foreach ($permissionIds as $permissionId) {
                 DB::table($tables['role_has_permissions'])->insertOrIgnore([

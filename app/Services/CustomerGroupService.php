@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\CustomerGroup;
 use App\Models\Invoice;
 use DB;
+use Illuminate\Validation\ValidationException;
 
 class CustomerGroupService
 {
@@ -96,7 +97,7 @@ class CustomerGroupService
     public function delete(CustomerGroup $customerGroup): void
     {
         if ($customerGroup->suppliers()->exists()) {
-            throw new \RuntimeException('این گروه هنوز به تأمین‌کننده متصل است و قابل حذف نیست.');
+            throw ValidationException::withMessages(['group_id' => 'این گروه هنوز به تأمین‌کننده متصل است و قابل حذف نیست.']);
         }
 
         DB::transaction(function () use ($customerGroup) {
