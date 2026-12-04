@@ -180,7 +180,7 @@
 @endcanany
 
 
-@canany(['crm.dashboard', 'customers.index', 'customer-groups.index'])
+@canany(['crm.dashboard', 'customers.index', 'customer-groups.index', 'suppliers.index'])
     <li data-hera-menu-icon="customers">
         <details class="{{ $topDropdownClass }}" data-main-menu-dropdown>
             <summary>{{ __('CRM') }}</summary>
@@ -190,6 +190,9 @@
                 @endcan
                 @can('customers.index')
                     <li><a href="{{ route('customers.index') }}">{{ __('Customers') }}</a></li>
+                @endcan
+                @can('suppliers.index')
+                    <li><a href="{{ route('suppliers.index') }}">تأمین‌کنندگان</a></li>
                 @endcan
                 @can('customer-groups.index')
                     <li><a href="{{ route('customer-groups.index') }}">{{ __('Customer Groups') }}</a></li>
