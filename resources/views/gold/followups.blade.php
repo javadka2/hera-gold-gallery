@@ -18,6 +18,7 @@
             </select>
             <input name="title" class="input input-bordered" value="{{ old('title') }}" placeholder="موضوع مناسبت یا پیگیری" required>
             <label class="flex items-center gap-2 md:col-span-2">
+                <input type="hidden" name="recurs_annually" value="0">
                 <input type="checkbox" class="checkbox checkbox-primary" name="recurs_annually" value="1"
                     x-model="annual" @checked(old('recurs_annually', true))>
                 <span>این مناسبت هر سال تکرار می‌شود</span>
