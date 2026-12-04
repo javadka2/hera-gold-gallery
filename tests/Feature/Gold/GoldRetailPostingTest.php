@@ -303,8 +303,25 @@ class GoldRetailPostingTest extends TestCase
         $piece->reserved_until = now()->subMinute();
         $piece->save();
 
+        // The reservation expires, so a different valid customer may buy it.
+        // A supplier-only record is no longer a valid sale customer.
+        $otherBuyerSubject = Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'Other buyer',
+            'code' => '706',
+            'parent_id' => null,
+            'type' => SubjectType::DEBTOR,
+        ]);
+        $otherBuyer = Customer::create([
+            'company_id' => $this->company->id,
+            'name' => 'Other buyer',
+            'subject_id' => $otherBuyerSubject->id,
+            'is_customer' => true,
+            'is_supplier' => false,
+        ]);
+
         $input = [
-            'customer_id' => $this->supplier->id, 'weight_g' => '1.235', 'karat' => '18',
+            'customer_id' => $otherBuyer->id, 'weight_g' => '1.235', 'karat' => '18',
             'making_fee_percent' => '15', 'seller_profit_percent' => '7', 'tax_percent' => '10',
         ];
         $quote = app(GoldRetailService::class)->quote($this->user, $piece->id, $input);
