@@ -7,6 +7,7 @@ use App\Enums\InvoiceType;
 use App\Models\Customer;
 use App\Models\CustomerGroup;
 use App\Models\Invoice;
+use App\Models\Transaction;
 use DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,6 +21,8 @@ class CustomerGroupService
     public function getStats(CustomerGroup $customerGroup): array
     {
         $customerIds = $customerGroup->customers()->pluck('id');
+        $customerSubjectIds = $customerGroup->customers()->whereNotNull('subject_id')->pluck('subject_id');
+        $balanceSubjectIds = $customerSubjectIds->push($customerGroup->subject_id)->filter()->unique();
 
         $sellQuery = Invoice::query()
             ->whereIn('customer_id', $customerIds)
@@ -63,7 +66,7 @@ class CustomerGroupService
 
         return [
             'customersCount' => $customerIds->count(),
-            'subjectBalance' => SubjectService::sumSubject($customerGroup->subject, true, false),
+            'subjectBalance' => (float) Transaction::whereIn('subject_id', $balanceSubjectIds)->sum('value'),
             'totalSales' => $totalSales,
             'totalReturns' => $totalReturns,
             'netSales' => $totalSales - $totalReturns,
