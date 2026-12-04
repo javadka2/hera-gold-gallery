@@ -71,7 +71,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=hera1">
     <link rel="stylesheet" href="{{ asset('css/hera-tokens.css') }}?v=3">
     <link rel="stylesheet" href="{{ asset('css/hera-workspace.css') }}?v=7">
-    <script src="{{ asset('js/hera-workspace.js') }}?v=3" defer></script>
+    <script src="{{ asset('js/hera-workspace.js') }}?v=4" defer></script>
     <script>try { document.documentElement.dataset.heraSidebar = localStorage.getItem('hera.sidebar') || 'expanded'; } catch (e) {}</script>
 </head>
 
@@ -109,7 +109,7 @@
                         </svg>
                     </label>
                 </div>
-                <x-hera-mode-links />
+                <x-hera-mode-links workspace="management" />
                 <nav class="scrollbar relative flex-1 px-4" aria-label="{{ __('Super-Admin navigation') }}">
                     <ul class="space-y-1.5 mt-2">
                         @foreach ($navigation as [$label, $url, $active, $icon])

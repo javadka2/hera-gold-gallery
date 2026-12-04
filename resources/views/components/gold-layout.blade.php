@@ -14,7 +14,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=hera1">
     <link rel="stylesheet" href="{{ asset('css/hera-tokens.css') }}?v=3">
     <link rel="stylesheet" href="{{ asset('css/hera-workspace.css') }}?v=7">
-    <script src="{{ asset('js/hera-workspace.js') }}?v=3" defer></script>
+    <script src="{{ asset('js/hera-workspace.js') }}?v=4" defer></script>
     <script>try { document.documentElement.dataset.heraSidebar = localStorage.getItem('hera.sidebar') || 'expanded'; } catch (e) {}</script>
 </head>
 <body class="hera-shell">
@@ -30,7 +30,7 @@
                 </div>
                 <label for="hera-nav-toggle" class="hera-sidebar-close" aria-label="بستن منو">×</label>
             </div>
-            <x-hera-mode-links />
+            <x-hera-mode-links workspace="gold" />
             <div class="hera-nav-heading">محیط گالری</div>
             <nav class="hera-nav">
                 @include('gold.partials.navigation')

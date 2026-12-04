@@ -8,7 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=hera1">
     <link rel="stylesheet" href="{{ asset('css/hera-tokens.css') }}?v=2">
-    <link rel="stylesheet" href="{{ asset('css/hera-auth.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/hera-auth.css') }}?v=3">
 </head>
 <body class="hera-auth">
     <main class="hera-auth-shell">
