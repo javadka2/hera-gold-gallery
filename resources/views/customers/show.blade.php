@@ -242,7 +242,7 @@
                                 <td class="font-semibold">{{ $followup->title }}</td>
                                 <td>
                                     @if($followup->recurs_annually)
-                                        {{ localizeNumber($followup->event_day) }} {{ \\App\\Models\\Gold\\GoldCrmFollowup::JALALI_MONTHS[$followup->event_month] ?? '' }}
+                                        {{ localizeNumber($followup->event_day) }} {{ \App\Models\Gold\GoldCrmFollowup::JALALI_MONTHS[$followup->event_month] ?? '' }}
                                         <span class="badge badge-info badge-sm">هر سال</span>
                                     @else
                                         {{ $followup->due_date ? formatDate($followup->due_date) : '—' }}
