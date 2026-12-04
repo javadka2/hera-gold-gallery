@@ -766,7 +766,6 @@ class CustomerTest extends TestCase
             'recurs_annually' => true,
             'due_date' => null,
             'assigned_to' => $this->user->id,
-            'status' => 'open',
         ]);
 
         $response = $this->actingAs($this->user)->get(route('customers.show', $this->customer));
@@ -776,6 +775,42 @@ class CustomerTest extends TestCase
         $response->assertSee('هر سال');
         $response->assertSee('آذر');
         $response->assertSee('تماس برای پیشنهاد هدیه');
+        $response->assertDontSee('وضعیت');
+        $response->assertDontSee('انجام‌شده');
+    }
+
+    public function test_followup_can_be_deleted_and_disappears_from_the_customer_profile(): void
+    {
+        $followup = GoldCrmFollowup::create([
+            'company_id' => $this->companyId,
+            'customer_id' => $this->customer->id,
+            'title' => 'سالگرد تولد',
+            'note' => 'تماس برای تبریک',
+            'event_month' => 9,
+            'event_day' => 15,
+            'recurs_annually' => true,
+            'due_date' => null,
+            'assigned_to' => $this->user->id,
+        ]);
+
+        $permission = Permission::firstOrCreate(['name' => 'gold.followups.*', 'guard_name' => 'web']);
+        $this->user->givePermissionTo($permission);
+
+        $list = $this->actingAs($this->user)->get(route('gold.followups.index'));
+        $list->assertOk()
+            ->assertSee('سالگرد تولد')
+            ->assertSee('حذف')
+            ->assertDontSee('وضعیت')
+            ->assertDontSee('انجام شد');
+
+        $this->actingAs($this->user)
+            ->delete(route('gold.followups.destroy', $followup))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('gold_crm_followups', ['id' => $followup->id]);
+
+        $profile = $this->actingAs($this->user)->get(route('customers.show', $this->customer));
+        $profile->assertOk()->assertDontSee('سالگرد تولد');
     }
 
 }

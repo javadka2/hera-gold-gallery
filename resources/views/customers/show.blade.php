@@ -234,7 +234,7 @@
             <div class="overflow-x-auto">
                 <table class="table w-full">
                     <thead>
-                        <tr><th>موضوع</th><th>تاریخ</th><th>یادداشت</th><th>وضعیت</th></tr>
+                        <tr><th>موضوع</th><th>تاریخ</th><th>یادداشت</th></tr>
                     </thead>
                     <tbody>
                         @forelse($followups as $followup)
@@ -249,10 +249,9 @@
                                     @endif
                                 </td>
                                 <td>{{ $followup->note ?: '—' }}</td>
-                                <td><span class="badge {{ $followup->status === 'open' ? 'badge-warning' : 'badge-success' }}">{{ $followup->status === 'open' ? 'باز' : 'انجام‌شده' }}</span></td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="py-6 text-center text-base-content/60">برای این مشتری هنوز مناسبتی ثبت نشده است.</td></tr>
+                            <tr><td colspan="3" class="py-6 text-center text-base-content/60">برای این مشتری هنوز مناسبتی ثبت نشده است.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

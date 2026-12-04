@@ -13,6 +13,7 @@ use App\Models\Invoice;
 use App\Models\Transaction;
 use App\Services\CustomerImportService;
 use App\Services\CustomerService;
+use App\Services\Gold\GoldCrmFollowupOrdering;
 use App\Services\ReportExportService;
 use App\Services\SubjectService;
 use Illuminate\Http\RedirectResponse;
@@ -190,13 +191,11 @@ class CustomerController extends Controller
             ->paginate(15, ['*'], 'cheques_page')
             ->withQueryString();
 
-        $followups = GoldCrmFollowup::where('company_id', getActiveLegacyCompany())
-            ->where('customer_id', $customer->id)
-            ->orderByDesc('recurs_annually')
-            ->orderBy('event_month')
-            ->orderBy('event_day')
-            ->orderBy('due_date')
-            ->get();
+        $followups = app(GoldCrmFollowupOrdering::class)->sort(
+            GoldCrmFollowup::where('company_id', getActiveLegacyCompany())
+                ->where('customer_id', $customer->id)
+                ->get()
+        );
 
         return view('customers.show', compact('customer', 'orders', 'cheques', 'subjectBalance', 'goldSaleCount', 'followups'));
     }

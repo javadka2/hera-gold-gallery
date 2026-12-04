@@ -50,7 +50,7 @@
 
         <div class="overflow-x-auto rounded-xl border border-base-300 p-3">
             <table class="table table-zebra">
-                <thead><tr><th>مشتری</th><th>موضوع</th><th>تاریخ</th><th>یادداشت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                <thead><tr><th>مشتری</th><th>موضوع</th><th>تاریخ</th><th>یادداشت</th><th>عملیات</th></tr></thead>
                 <tbody>
                     @forelse($followups as $f)
                         <tr>
@@ -64,18 +64,17 @@
                                 @endif
                             </td>
                             <td>{{ $f->note ?: '—' }}</td>
-                            <td>{{ $f->status === 'open' ? 'باز' : 'انجام‌شده' }}</td>
                             <td>
-                                @if($f->status === 'open')
-                                    <form method="post" action="{{ route('gold.followups.complete', $f->id) }}">
-                                        @csrf
-                                        <button type="submit" class="btn btn-xs">انجام شد</button>
-                                    </form>
-                                @endif
+                                <form method="post" action="{{ route('gold.followups.destroy', $f->id) }}"
+                                    onsubmit="return confirm('این پیگیری از پرونده مشتری هم حذف می‌شود. ادامه می‌دهید؟')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-ghost btn-xs text-error">حذف</button>
+                                </form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="py-8 text-center text-base-content/60">هنوز پیگیری‌ای ثبت نشده است.</td></tr>
+                        <tr><td colspan="5" class="py-8 text-center text-base-content/60">هنوز پیگیری‌ای ثبت نشده است.</td></tr>
                     @endforelse
                 </tbody>
             </table>

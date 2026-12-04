@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Gold;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Gold\GoldCrmFollowup;
+use App\Services\Gold\GoldCrmFollowupOrdering;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 
 class GoldFollowupController extends Controller
 {
-    public function index(): View
+    public function index(GoldCrmFollowupOrdering $ordering): View
     {
         $companyId = getActiveLegacyCompany();
         $customers = Customer::withoutGlobalScopes()
@@ -23,14 +24,11 @@ class GoldFollowupController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        $followups = GoldCrmFollowup::where('company_id', $companyId)
-            ->whereIn('customer_id', $customers->pluck('id'))
-            ->orderByDesc('recurs_annually')
-            ->orderBy('event_month')
-            ->orderBy('event_day')
-            ->orderBy('due_date')
-            ->limit(100)
-            ->get();
+        $followups = $ordering->sort(
+            GoldCrmFollowup::where('company_id', $companyId)
+                ->whereIn('customer_id', $customers->pluck('id'))
+                ->get()
+        )->take(100)->values();
 
         $months = GoldCrmFollowup::JALALI_MONTHS;
 
@@ -79,20 +77,21 @@ class GoldFollowupController extends Controller
         GoldCrmFollowup::create(array_merge($data, [
             'company_id' => $companyId,
             'assigned_to' => $request->user()->id,
-            'status' => 'open',
         ]));
 
         return back()->with('success', 'پیگیری مشتری ثبت شد.');
     }
 
-    public function complete(int $followup): RedirectResponse
+    public function destroy(int $followup): RedirectResponse
     {
         $entry = GoldCrmFollowup::where('company_id', getActiveLegacyCompany())
-            ->whereHas('customer', fn ($query) => $query->where('is_customer', true))
+            ->whereHas('customer', fn ($query) => $query
+                ->where('is_customer', true)
+                ->where('fiscal_year_id', getActiveFiscalYear()))
             ->findOrFail($followup);
-        $entry->status = 'done';
-        $entry->save();
 
-        return back()->with('success', 'پیگیری انجام شد.');
+        $entry->delete();
+
+        return back()->with('success', 'پیگیری مشتری حذف شد.');
     }
 }

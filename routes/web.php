@@ -71,7 +71,7 @@ Route::group(['middleware' => ['auth', 'check-permission', 'ensure-feature-enabl
         Route::post('/settings/accounts', [\App\Http\Controllers\Gold\GoldSettingsController::class, 'accounts'])->name('settings.accounts');
         Route::get('/followups', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'index'])->name('followups.index');
         Route::post('/followups', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'store'])->name('followups.store');
-        Route::post('/followups/{followup}/complete', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'complete'])->name('followups.complete');
+        Route::delete('/followups/{followup}', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'destroy'])->whereNumber('followup')->name('followups.destroy');
     });
 
     Route::get('/home/summary/{metric}', [Controllers\HomeController::class, 'summaryMetric'])->name('home.summary');
