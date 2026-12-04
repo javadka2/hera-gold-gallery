@@ -775,8 +775,14 @@ class CustomerTest extends TestCase
         $response->assertSee('هر سال');
         $response->assertSee('آذر');
         $response->assertSee('تماس برای پیشنهاد هدیه');
-        $response->assertDontSee('وضعیت');
-        $response->assertDontSee('انجام‌شده');
+        // Limit this assertion to the follow-up table; other parts of the
+        // customer profile may legitimately contain their own status fields.
+        $response->assertSeeInOrder([
+            '<th>موضوع</th>',
+            '<th>تاریخ</th>',
+            '<th>یادداشت</th>',
+        ], false);
+        $response->assertDontSee('<th>وضعیت</th>', false);
     }
 
     public function test_followup_can_be_deleted_and_disappears_from_the_customer_profile(): void

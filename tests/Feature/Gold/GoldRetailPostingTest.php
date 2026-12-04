@@ -57,10 +57,18 @@ class GoldRetailPostingTest extends TestCase
             ]);
         }
         $this->supplier = Customer::create([
-            'company_id' => $this->company->id, 'name' => 'Supplier', 'subject_id' => $accounts['supplier']->id,
+            'company_id' => $this->company->id,
+            'name' => 'Supplier',
+            'subject_id' => $accounts['supplier']->id,
+            'is_customer' => false,
+            'is_supplier' => true,
         ]);
         $this->buyer = Customer::create([
-            'company_id' => $this->company->id, 'name' => 'Buyer', 'subject_id' => $accounts['buyer']->id,
+            'company_id' => $this->company->id,
+            'name' => 'Buyer',
+            'subject_id' => $accounts['buyer']->id,
+            'is_customer' => true,
+            'is_supplier' => false,
         ]);
         $this->category = GoldPieceCategory::create([
             'company_id' => $this->company->id, 'name' => 'انگشتر', 'sort_order' => 10, 'is_active' => true,

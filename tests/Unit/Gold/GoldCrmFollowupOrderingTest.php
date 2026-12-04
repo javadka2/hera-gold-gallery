@@ -5,7 +5,7 @@ namespace Tests\Unit\Gold;
 use App\Models\Gold\GoldCrmFollowup;
 use App\Services\Gold\GoldCrmFollowupOrdering;
 use Carbon\Carbon;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class GoldCrmFollowupOrderingTest extends TestCase
 {
