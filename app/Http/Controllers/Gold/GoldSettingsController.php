@@ -21,13 +21,32 @@ class GoldSettingsController extends Controller
         $companyId = getActiveLegacyCompany();
         $yearId = getActiveFiscalYear();
         $subjects = $accountOptions->forCompanyAndFiscalYear($companyId, $yearId);
+        $accounts = GoldAccountSetting::where('company_id', $companyId)->where('fiscal_year_id', $yearId)->first();
+        $mappingLabels = [
+            'sales_subject_id' => 'حساب درآمد فروش',
+            'inventory_subject_id' => 'حساب موجودی کالا',
+            'cogs_subject_id' => 'حساب بهای تمام‌شده',
+            'vat_subject_id' => 'حساب مالیات پرداختنی',
+        ];
+        $invalidAccountMappings = [];
+
+        foreach ($mappingLabels as $field => $label) {
+            $selectedId = (int) ($accounts?->{$field} ?? 0);
+
+            if ($selectedId > 0 && ! $subjects[$field]->contains(
+                fn ($subject): bool => (int) $subject->getKey() === $selectedId
+            )) {
+                $invalidAccountMappings[] = $label;
+            }
+        }
 
         return view('gold.settings', [
             'salesSubjects' => $subjects['sales_subject_id'],
             'inventorySubjects' => $subjects['inventory_subject_id'],
             'cogsSubjects' => $subjects['cogs_subject_id'],
             'vatSubjects' => $subjects['vat_subject_id'],
-            'accounts' => GoldAccountSetting::where('company_id', $companyId)->where('fiscal_year_id', $yearId)->first(),
+            'accounts' => $accounts,
+            'invalidAccountMappings' => $invalidAccountMappings,
             'rate' => GoldRateSnapshot::where('company_id', $companyId)->latest('id')->first(),
             'policy' => GoldTaxPolicy::where('company_id', $companyId)->latest('effective_from')->first(),
         ]);
