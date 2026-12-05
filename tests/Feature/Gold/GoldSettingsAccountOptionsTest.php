@@ -5,8 +5,11 @@ namespace Tests\Feature\Gold;
 use App\Enums\SubjectType;
 use App\Http\Controllers\Gold\GoldSettingsController;
 use App\Models\Company;
+use App\Models\Config;
 use App\Models\Subject;
+use App\Services\Gold\GoldAccountOptions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class GoldSettingsAccountOptionsTest extends TestCase
@@ -29,35 +32,138 @@ class GoldSettingsAccountOptionsTest extends TestCase
         ]);
     }
 
-    private function createSubject(string $code, SubjectType $type, ?Company $company = null): Subject
-    {
+    private function createSubject(
+        string $code,
+        SubjectType $type,
+        ?Subject $parent = null,
+        ?Company $company = null
+    ): Subject {
         return Subject::create([
             'company_id' => ($company ?? $this->company)->id,
             'name' => 'Account '.$code,
             'code' => $code,
-            'parent_id' => null,
+            'parent_id' => $parent?->id,
             'type' => $type,
         ]);
     }
 
-    public function test_gold_settings_provides_only_accounts_with_compatible_nature_for_each_mapping(): void
+    private function configureGoldRoots(array $roots): void
     {
-        $debtor = $this->createSubject('101', SubjectType::DEBTOR);
-        $creditor = $this->createSubject('102', SubjectType::CREDITOR);
-        $both = $this->createSubject('103', SubjectType::BOTH);
+        $configKeys = [
+            'sales_revenue' => $roots['sales']->id,
+            'inventory' => $roots['inventory']->id,
+            'cost_of_goods_sold' => $roots['cogs']->id,
+            'sell_vat' => $roots['vat']->id,
+        ];
+
+        foreach ($configKeys as $key => $subjectId) {
+            Config::create([
+                'key' => $key,
+                'value' => (string) $subjectId,
+                'desc' => 'Gold account option test',
+                'type' => '3',
+                'category' => '1',
+                'company_id' => $this->company->id,
+            ]);
+        }
+    }
+
+    public function test_each_gold_selector_contains_only_its_configured_account_family(): void
+    {
+        $sales = $this->createSubject('050003', SubjectType::CREDITOR);
+        $inventory = $this->createSubject('019', SubjectType::DEBTOR);
+        $cogs = $this->createSubject('070001', SubjectType::DEBTOR);
+        $vat = $this->createSubject('023001', SubjectType::BOTH);
+
+        $salesChild = $this->createSubject('050003001', SubjectType::CREDITOR, $sales);
+        $inventoryChild = $this->createSubject('019001', SubjectType::DEBTOR, $inventory);
+        $cogsChild = $this->createSubject('070001001', SubjectType::DEBTOR, $cogs);
+        $vatChild = $this->createSubject('023001001', SubjectType::BOTH, $vat);
+
+        // These accounts have compatible natures, but belong to other ledgers.
+        $serviceRevenue = $this->createSubject('050002', SubjectType::CREDITOR);
+        $rawMaterials = $this->createSubject('015', SubjectType::BOTH);
+        $serviceCogs = $this->createSubject('070002', SubjectType::DEBTOR);
+        $purchaseVat = $this->createSubject('018001', SubjectType::BOTH);
+        $similarLegacyCogs = $this->createSubject('041001', SubjectType::DEBTOR);
 
         $otherCompany = Company::factory()->create(['fiscal_year' => 1406]);
-        $otherYearCreditor = $this->createSubject('104', SubjectType::CREDITOR, $otherCompany);
+        $otherYearSales = $this->createSubject('050003', SubjectType::CREDITOR, null, $otherCompany);
 
-        $view = app(GoldSettingsController::class)->index();
+        $this->configureGoldRoots(compact('sales', 'inventory', 'cogs', 'vat'));
+
+        $view = app(GoldSettingsController::class)->index(app(GoldAccountOptions::class));
         $data = $view->getData();
 
-        $this->assertSame([$creditor->id, $both->id], $data['salesSubjects']->modelKeys());
-        $this->assertSame([$debtor->id, $both->id], $data['inventorySubjects']->modelKeys());
-        $this->assertSame([$debtor->id, $both->id], $data['cogsSubjects']->modelKeys());
-        $this->assertSame([$creditor->id, $both->id], $data['vatSubjects']->modelKeys());
+        $this->assertSame([$sales->id, $salesChild->id], $data['salesSubjects']->modelKeys());
+        $this->assertSame([$inventory->id, $inventoryChild->id], $data['inventorySubjects']->modelKeys());
+        $this->assertSame([$cogs->id, $cogsChild->id], $data['cogsSubjects']->modelKeys());
+        $this->assertSame([$vat->id, $vatChild->id], $data['vatSubjects']->modelKeys());
 
-        $this->assertNotContains($otherYearCreditor->id, $data['salesSubjects']->modelKeys());
-        $this->assertNotContains($otherYearCreditor->id, $data['vatSubjects']->modelKeys());
+        foreach ([
+            $data['salesSubjects'],
+            $data['inventorySubjects'],
+            $data['cogsSubjects'],
+            $data['vatSubjects'],
+        ] as $options) {
+            $this->assertNotContains($serviceRevenue->id, $options->modelKeys());
+            $this->assertNotContains($rawMaterials->id, $options->modelKeys());
+            $this->assertNotContains($serviceCogs->id, $options->modelKeys());
+            $this->assertNotContains($purchaseVat->id, $options->modelKeys());
+            $this->assertNotContains($similarLegacyCogs->id, $options->modelKeys());
+            $this->assertNotContains($otherYearSales->id, $options->modelKeys());
+        }
+
+        $lists = [
+            $data['salesSubjects']->modelKeys(),
+            $data['inventorySubjects']->modelKeys(),
+            $data['cogsSubjects']->modelKeys(),
+            $data['vatSubjects']->modelKeys(),
+        ];
+
+        for ($i = 0; $i < count($lists); $i++) {
+            for ($j = $i + 1; $j < count($lists); $j++) {
+                $this->assertSame([], array_values(array_intersect($lists[$i], $lists[$j])));
+            }
+        }
+    }
+
+    public function test_server_side_mapping_rejects_an_account_from_another_role_even_when_its_nature_matches(): void
+    {
+        $sales = $this->createSubject('050003', SubjectType::CREDITOR);
+        $inventory = $this->createSubject('019', SubjectType::DEBTOR);
+        $cogs = $this->createSubject('070001', SubjectType::DEBTOR);
+        $vat = $this->createSubject('023001', SubjectType::BOTH);
+        $serviceRevenue = $this->createSubject('050002', SubjectType::CREDITOR);
+
+        $this->configureGoldRoots(compact('sales', 'inventory', 'cogs', 'vat'));
+
+        $this->expectException(ValidationException::class);
+
+        app(GoldAccountOptions::class)->assertMapping([
+            'sales_subject_id' => $serviceRevenue->id,
+            'inventory_subject_id' => $inventory->id,
+            'cogs_subject_id' => $cogs->id,
+            'vat_subject_id' => $vat->id,
+        ], $this->company->id, $this->company->fiscalYear->id);
+    }
+
+    public function test_valid_mapping_uses_four_distinct_account_families(): void
+    {
+        $sales = $this->createSubject('050003', SubjectType::CREDITOR);
+        $inventory = $this->createSubject('019', SubjectType::DEBTOR);
+        $cogs = $this->createSubject('070001', SubjectType::DEBTOR);
+        $vat = $this->createSubject('023001', SubjectType::BOTH);
+
+        $this->configureGoldRoots(compact('sales', 'inventory', 'cogs', 'vat'));
+
+        app(GoldAccountOptions::class)->assertMapping([
+            'sales_subject_id' => $sales->id,
+            'inventory_subject_id' => $inventory->id,
+            'cogs_subject_id' => $cogs->id,
+            'vat_subject_id' => $vat->id,
+        ], $this->company->id, $this->company->fiscalYear->id);
+
+        $this->assertTrue(true);
     }
 }
