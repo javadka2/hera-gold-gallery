@@ -1,5 +1,5 @@
 @php
-    $rateToman = $rate ? \\App\\Domain\\Gold\\Exact::rialToToman((string) $rate->rate_per_gram_750_rial) : null;
+    $rateToman = $rate ? \App\Domain\Gold\Exact::rialToToman((string) $rate->rate_per_gram_750_rial) : null;
 @endphp
 <x-gold-layout title="تنظیمات طلای گالری">
     <main dir="rtl" class="mx-auto mt-6 max-w-4xl p-4 space-y-5">
