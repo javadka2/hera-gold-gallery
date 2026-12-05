@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Gold;
 
 use App\Domain\Gold\Exact;
-use App\Enums\SubjectType;
 use App\Http\Controllers\Controller;
 use App\Models\Gold\GoldAccountSetting;
 use App\Models\Gold\GoldRateSnapshot;
 use App\Models\Gold\GoldTaxPolicy;
-use App\Models\Subject;
+use App\Services\Gold\GoldAccountOptions;
 use App\Services\Gold\GoldAccountingService;
 use App\Support\Gold\GoldDecimalInput;
 use Illuminate\Http\RedirectResponse;
@@ -17,20 +16,17 @@ use Illuminate\View\View;
 
 class GoldSettingsController extends Controller
 {
-    public function index(): View
+    public function index(GoldAccountOptions $accountOptions): View
     {
         $companyId = getActiveLegacyCompany();
         $yearId = getActiveFiscalYear();
-
-        $subjectQuery = Subject::withoutGlobalScopes()->where('fiscal_year_id', $yearId);
-        $creditorOrBoth = [SubjectType::CREDITOR->value, SubjectType::BOTH->value];
-        $debtorOrBoth = [SubjectType::DEBTOR->value, SubjectType::BOTH->value];
+        $subjects = $accountOptions->forCompanyAndFiscalYear($companyId, $yearId);
 
         return view('gold.settings', [
-            'salesSubjects' => (clone $subjectQuery)->whereIn('type', $creditorOrBoth)->orderBy('code')->get(),
-            'inventorySubjects' => (clone $subjectQuery)->whereIn('type', $debtorOrBoth)->orderBy('code')->get(),
-            'cogsSubjects' => (clone $subjectQuery)->whereIn('type', $debtorOrBoth)->orderBy('code')->get(),
-            'vatSubjects' => (clone $subjectQuery)->whereIn('type', $creditorOrBoth)->orderBy('code')->get(),
+            'salesSubjects' => $subjects['sales_subject_id'],
+            'inventorySubjects' => $subjects['inventory_subject_id'],
+            'cogsSubjects' => $subjects['cogs_subject_id'],
+            'vatSubjects' => $subjects['vat_subject_id'],
             'accounts' => GoldAccountSetting::where('company_id', $companyId)->where('fiscal_year_id', $yearId)->first(),
             'rate' => GoldRateSnapshot::where('company_id', $companyId)->latest('id')->first(),
             'policy' => GoldTaxPolicy::where('company_id', $companyId)->latest('effective_from')->first(),
@@ -76,7 +72,7 @@ class GoldSettingsController extends Controller
         return back()->with('success', 'قانون مالیاتی نسخه‌دار ثبت شد.');
     }
 
-    public function accounts(Request $request, GoldAccountingService $accounting): RedirectResponse
+    public function accounts(Request $request, GoldAccountingService $accounting, GoldAccountOptions $accountOptions): RedirectResponse
     {
         $data = $request->validate([
             'sales_subject_id' => 'required|integer',
@@ -86,7 +82,13 @@ class GoldSettingsController extends Controller
         ]);
         $companyId = getActiveLegacyCompany();
         $yearId = getActiveFiscalYear();
+
+        // Enforce account-family separation on the server, not only in the UI.
+        $accountOptions->assertMapping($data, $companyId, $yearId);
+
+        // Keep the existing fiscal-year, nature and distinct-account checks intact.
         $accounting->assertAccountMapping($data, $yearId);
+
         GoldAccountSetting::updateOrCreate(['company_id' => $companyId, 'fiscal_year_id' => $yearId], $data);
         return back()->with('success', 'حساب‌های مالی گالری ثبت شد.');
     }
