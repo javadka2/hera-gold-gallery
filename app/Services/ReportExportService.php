@@ -189,7 +189,7 @@ class ReportExportService
     private function customersCsv(): array
     {
         return $this->csv('customers_'.now()->format('YmdHis').'.csv', CustomerImportService::COLUMNS, function ($file): void {
-            Customer::with('group', 'subject')->orderBy('id')->chunk(200, function ($customers) use ($file): void {
+            Customer::customers()->with('group', 'subject')->orderBy('id')->chunk(200, function ($customers) use ($file): void {
                 foreach ($customers as $customer) {
                     fputcsv($file, [$customer->name, $customer->group?->name, $customer->subject?->code, $customer->type?->valueName(),
                         $customer->phone, $customer->mobile, $customer->fax, $customer->address, $customer->postal_code, $customer->email,

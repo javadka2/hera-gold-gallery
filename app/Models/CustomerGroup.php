@@ -39,6 +39,11 @@ class CustomerGroup extends Model
 
     public function customers()
     {
-        return $this->hasMany(Customer::class, 'group_id', 'id');
+        return $this->hasMany(Customer::class, 'group_id', 'id')->where('is_customer', true);
+    }
+
+    public function suppliers()
+    {
+        return $this->hasMany(Customer::class, 'group_id', 'id')->where('is_supplier', true);
     }
 }

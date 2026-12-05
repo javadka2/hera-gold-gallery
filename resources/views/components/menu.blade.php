@@ -4,38 +4,18 @@
     $scrollingTopDropdownContentClass = $topDropdownContentClass . ' max-h-[calc(100dvh-8rem)]';
 @endphp
 
-@if (config('gold.retail_ui'))
-    @can('gold.pieces.*')
-        <li><a href="{{ route('gold.pieces.index') }}">پیشخوان گالری و موجودی</a></li>
-    @endcan
-    @can('gold.sales.*')
-        <li><a href="{{ route('gold.pieces.index') }}">معاملات طلا</a></li>
-    @endcan
-    @can('customers.index')
-        <li><a href="{{ route('customers.index') }}">مشتریان و حساب‌ها</a></li>
-    @endcan
-    @can('gold.followups.*')
-        <li><a href="{{ route('gold.followups.index') }}">پیگیری مشتریان</a></li>
-    @endcan
-    @can('reports.trial-balance')
-        <li><a href="{{ route('reports.trial-balance') }}">گزارش‌های مالی</a></li>
-    @endcan
-    @can('gold.settings.*')
-        <li><a href="{{ route('gold.settings.index') }}">تنظیمات تخصصی طلا</a></li>
-    @endcan
-@endif
 @if (!config('gold.retail_ui'))
     @can('gold.pieces.*')
-        <li><a href="{{ route('gold.pieces.index') }}">گالری طلا</a></li>
+        <li data-hera-menu-icon="gold"><a href="{{ route('gold.pieces.index') }}">گالری طلا</a></li>
     @endcan
 @endif
 @can('home.*')
-    <li><a href="/">{{ __('Home') }}</a></li>
+    <li data-hera-menu-icon="home"><a href="{{ route('home') }}">{{ __('Home') }}</a></li>
 @endcan
 
 @canany(['invoices.dashboard', 'invoices.index', 'invoices.inactive', 'customers.create', 'ancillary-costs.index',
     'invoices.moadian-histories.index'])
-    <li>
+    <li data-hera-menu-icon="invoices">
         <details class="{{ $topDropdownClass }}" data-main-menu-dropdown>
             <summary>{{ __('Invoices') }}</summary>
             <ul class="{{ $topDropdownContentClass }}">
@@ -103,7 +83,7 @@
     </li>
 @endcanany
 @canany(['documents.index', 'documents.create'])
-    <li>
+    <li data-hera-menu-icon="accounting">
         <details class="{{ $topDropdownClass }}" data-main-menu-dropdown>
             <summary>{{ __('Accounting') }}</summary>
             <ul class="{{ $topDropdownContentClass }}">
@@ -122,7 +102,7 @@
 @endcanany
 @canany(['reports.documents', 'reports.journal', 'reports.ledger', 'reports.sub-ledger', 'reports.trial-balance', 'reports.inventory-turnover', 'commercial-ledgers.index',
     'reports.cost-income', 'budgets.index', 'reports.company-overview'])
-    <li>
+    <li data-hera-menu-icon="reports">
         <details class="{{ $topDropdownClass }}" data-main-menu-dropdown>
             <summary>{{ __('Reports') }}</summary>
             <ul class="{{ $topDropdownContentClass }}">
@@ -172,7 +152,7 @@
 @endcanany
 
 @canany(['warehouse.dashboard', 'warehouses.index', 'products.index', 'product-groups.index', 'services.index', 'service-groups.index'])
-    <li>
+    <li data-hera-menu-icon="warehouse">
         <details class="{{ $topDropdownClass }}" data-main-menu-dropdown>
             <summary>{{ __('Warehouse') }}</summary>
             <ul class="{{ $topDropdownContentClass }}">
@@ -200,8 +180,8 @@
 @endcanany
 
 
-@canany(['crm.dashboard', 'customers.index', 'customer-groups.index'])
-    <li>
+@canany(['crm.dashboard', 'customers.index', 'customer-groups.index', 'suppliers.index'])
+    <li data-hera-menu-icon="customers">
         <details class="{{ $topDropdownClass }}" data-main-menu-dropdown>
             <summary>{{ __('CRM') }}</summary>
             <ul class="{{ $topDropdownContentClass }}">
@@ -211,6 +191,9 @@
                 @can('customers.index')
                     <li><a href="{{ route('customers.index') }}">{{ __('Customers') }}</a></li>
                 @endcan
+                @can('suppliers.index')
+                    <li><a href="{{ route('suppliers.index') }}">تأمین‌کنندگان</a></li>
+                @endcan
                 @can('customer-groups.index')
                     <li><a href="{{ route('customer-groups.index') }}">{{ __('Customer Groups') }}</a></li>
                 @endcan
@@ -219,7 +202,7 @@
     </li>
 @endcanany
 
-<li>
+<li data-hera-menu-icon="settings">
     <details class="{{ $topDropdownClass }}" data-main-menu-dropdown>
         <summary>{{ __('Management') }}</summary>
         <ul class="{{ $scrollingTopDropdownContentClass }}">
@@ -255,28 +238,32 @@
             @endcanany
 
             {{-- System --}}
-            @canany(['companies.index', 'users.index', 'configs.index', 'backups.create'])
+            @if (auth()->user()->canAny(['configs.index', 'backups.create', 'backups.upload']) || (! auth()->user()->can('access-super-admin-panel') && auth()->user()->canAny(['companies.index', 'users.index'])))
                 <li>
                     <details>
                         <summary>{{ __('System') }}</summary>
                         <ul>
-                            @can('companies.index')
-                                <li><a href="{{ route('companies.index') }}">{{ __('Companies') }}</a></li>
-                            @endcan
-                            @can('users.index')
-                                <li><a href="{{ route('users.index') }}">{{ __('Users') }}</a></li>
-                            @endcan
+                            @cannot('access-super-admin-panel')
+                                @can('companies.index')
+                                    <li><a href="{{ route('companies.index') }}">{{ __('Fiscal years') }}</a></li>
+                                @endcan
+                                @can('users.index')
+                                    <li><a href="{{ route('users.index') }}">{{ __('Users') }}</a></li>
+                                @endcan
+                            @endcannot
                             @can('configs.index')
                                 <li><a href="{{ route('configs.index') }}">{{ __('Configs') }}</a></li>
                             @endcan
                             @can('backups.create')
                                 <li><a href="{{ route('backups.create') }}">{{ __('Backup') }}</a></li>
+                            @endcan
+                            @can('backups.upload')
                                 <li><a href="{{ route('backups.upload') }}">{{ __('Upload Backup') }}</a></li>
                             @endcan
                         </ul>
                     </details>
                 </li>
-            @endcanany
+            @endif
 
             <li><a href="{{ route('about') }}">{{ __('about.about') }}</a></li>
         </ul>

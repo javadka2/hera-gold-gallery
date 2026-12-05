@@ -7,11 +7,13 @@ use App\Http\Requests\StoreCustomerRequest;
 use App\Models\Cheque;
 use App\Models\Customer;
 use App\Models\Gold\GoldDeal;
+use App\Models\Gold\GoldCrmFollowup;
 use App\Models\CustomerGroup;
 use App\Models\Invoice;
 use App\Models\Transaction;
 use App\Services\CustomerImportService;
 use App\Services\CustomerService;
+use App\Services\Gold\GoldCrmFollowupOrdering;
 use App\Services\ReportExportService;
 use App\Services\SubjectService;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +28,7 @@ class CustomerController extends Controller
 
     public function index(Request $request)
     {
-        $query = Customer::with('subject', 'group')
+        $query = Customer::customers()->with('subject', 'group')
             ->withCount('comments')
             ->select('customers.*')
             ->selectSub(
@@ -88,7 +90,7 @@ class CustomerController extends Controller
 
     private function balanceSubjectIds(string $balanceFilter)
     {
-        $customerSubjectIds = Customer::query()->whereNotNull('subject_id')->pluck('subject_id');
+        $customerSubjectIds = Customer::customers()->whereNotNull('subject_id')->pluck('subject_id');
         $comparison = $balanceFilter === 'credit' ? 'SUM(value) > 0' : 'SUM(value) < 0';
 
         return Transaction::query()
@@ -123,6 +125,7 @@ class CustomerController extends Controller
 
     public function edit(Customer $customer)
     {
+        abort_unless($customer->is_customer, 404);
         $groups = CustomerGroup::select('id', 'name')->get();
 
         return view('customers.edit', compact('customer', 'groups'));
@@ -130,6 +133,7 @@ class CustomerController extends Controller
 
     public function update(StoreCustomerRequest $request, Customer $customer)
     {
+        abort_unless($customer->is_customer, 404);
         $validatedData = $request->validated();
 
         $this->service->update($customer, $validatedData);
@@ -139,6 +143,7 @@ class CustomerController extends Controller
 
     public function destroy(Customer $customer)
     {
+        abort_unless($customer->is_customer, 404);
         try {
             if ($customer->subject?->transactions()->exists()) {
                 throw new \Exception(__('Cannot delete customer with transaction.'));
@@ -153,6 +158,7 @@ class CustomerController extends Controller
 
     public function show(Customer $customer)
     {
+        abort_unless($customer->is_customer, 404);
         $customer->load(['group', 'subject', 'comments.commentBy']);
         $subjectBalance = $customer->subject
             ? SubjectService::sumSubject($customer->subject->id)
@@ -185,7 +191,13 @@ class CustomerController extends Controller
             ->paginate(15, ['*'], 'cheques_page')
             ->withQueryString();
 
-        return view('customers.show', compact('customer', 'orders', 'cheques', 'subjectBalance', 'goldSaleCount'));
+        $followups = app(GoldCrmFollowupOrdering::class)->sort(
+            GoldCrmFollowup::where('company_id', getActiveLegacyCompany())
+                ->where('customer_id', $customer->id)
+                ->get()
+        );
+
+        return view('customers.show', compact('customer', 'orders', 'cheques', 'subjectBalance', 'goldSaleCount', 'followups'));
     }
 
     public function export(ReportExportService $reportExportService): StreamedResponse

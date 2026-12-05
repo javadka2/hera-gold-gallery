@@ -176,7 +176,7 @@ class CustomerImportService
 
                         if ($linked instanceof Customer) {
                             // 4a. Subject already has a customer: update the customer and its subject.
-                            $this->customerService->update($linked, $data);
+                            $this->customerService->update($linked, array_merge($data, ['is_customer' => true]));
                             $updated++;
                         } elseif ($linked === null) {
                             // 4b. Subject exists but has no customer: create one and link it.
@@ -196,7 +196,13 @@ class CustomerImportService
                         //     under the group. Guard against duplicate names within the group.
                         $duplicate = Customer::where('group_id', $group->id)
                             ->where('name', $name)
-                            ->exists();
+                            ->first();
+
+                        if ($duplicate?->is_supplier && ! $duplicate->is_customer) {
+                            $this->customerService->update($duplicate, array_merge($data, ['is_customer' => true]));
+                            $updated++;
+                            continue;
+                        }
 
                         if ($duplicate) {
                             throw ValidationException::withMessages(['file' => __('Line :line: a customer named ":name" already exists in group ":group".', [

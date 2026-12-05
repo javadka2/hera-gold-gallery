@@ -43,13 +43,26 @@ final class GoldRetailService
     private function customer(int $customerId, int $companyId, int $yearId): Customer
     {
         $customer = Customer::withoutGlobalScopes()->whereKey($customerId)
-            ->where('company_id', $companyId)->where('fiscal_year_id', $yearId)->first();
+            ->where('company_id', $companyId)->where('fiscal_year_id', $yearId)->where('is_customer', true)->first();
         if (! $customer || ! $customer->subject_id) {
             throw ValidationException::withMessages(['customer_id' => 'مشتری/تأمین‌کننده فاقد حساب معتبر در همین سال مالی است.']);
         }
         $this->accounting->assertSubject((int) $customer->subject_id, $yearId);
 
         return $customer;
+    }
+
+    private function supplier(int $supplierId, int $companyId, int $yearId): Customer
+    {
+        $supplier = Customer::withoutGlobalScopes()->whereKey($supplierId)
+            ->where('company_id', $companyId)->where('fiscal_year_id', $yearId)
+            ->where('is_supplier', true)->first();
+        if (! $supplier || ! $supplier->subject_id) {
+            throw ValidationException::withMessages(['supplier_customer_id' => 'تأمین‌کننده فاقد حساب معتبر در همین سال مالی است.']);
+        }
+        $this->accounting->assertSubject((int) $supplier->subject_id, $yearId);
+
+        return $supplier;
     }
 
     /** Supplier credit purchase. Inventory and supplier ledger are posted together. */
@@ -74,7 +87,7 @@ final class GoldRetailService
             $user, $input, $companyId, $yearId, $net, $fineness, $equivalent750,
             $makingFeePercent, $cost, $supplierId, $categoryId, $sku
         ) {
-            $customer = $this->customer($supplierId, $companyId, $yearId);
+            $supplier = $this->supplier($supplierId, $companyId, $yearId);
             $category = GoldPieceCategory::where('company_id', $companyId)
                 ->where('is_active', true)->find($categoryId);
             if (! $category) {
@@ -92,7 +105,7 @@ final class GoldRetailService
                 'equivalent_750_weight_g' => $equivalent750,
                 'making_fee_percent' => $makingFeePercent,
                 'acquisition_cost_rial' => $cost,
-                'supplier_customer_id' => $customer->id,
+                'supplier_customer_id' => $supplier->id,
                 'origin' => 'supplier_purchase',
                 'status' => 'available',
                 'created_by' => $user->id,
@@ -100,7 +113,7 @@ final class GoldRetailService
 
             $doc = $this->accounting->post($user, $companyId, $yearId, 'خرید نسیه قطعه طلا '.$sku, [
                 ['subject_id' => (int) $settings->inventory_subject_id, 'value' => '-'.$cost, 'desc' => 'ورود کالای طلا '.$sku],
-                ['subject_id' => (int) $customer->subject_id, 'value' => $cost, 'desc' => 'بستانکار تأمین‌کننده '.$sku],
+                ['subject_id' => (int) $supplier->subject_id, 'value' => $cost, 'desc' => 'بستانکار تأمین‌کننده '.$sku],
             ]);
             $piece->acquisition_document_id = $doc->id;
             $piece->save();
