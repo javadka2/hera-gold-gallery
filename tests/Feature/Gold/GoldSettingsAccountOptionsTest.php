@@ -65,6 +65,13 @@ class GoldSettingsAccountOptionsTest extends TestCase
                 'category' => '1',
                 'company_id' => $this->company->id,
             ]);
+
+            // ConfigSeeder uses upsert and may leave this company-level row
+            // without a fiscal_year_id. The resolver must still read it.
+            DB::table('configs')
+                ->where('company_id', $this->company->id)
+                ->where('key', $key)
+                ->update(['fiscal_year_id' => null]);
         }
     }
 
