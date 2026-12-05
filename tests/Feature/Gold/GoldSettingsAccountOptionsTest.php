@@ -6,6 +6,7 @@ use App\Enums\SubjectType;
 use App\Http\Controllers\Gold\GoldSettingsController;
 use App\Models\Company;
 use App\Models\Config;
+use App\Models\Gold\GoldAccountSetting;
 use App\Models\Subject;
 use App\Services\Gold\GoldAccountOptions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -154,6 +155,31 @@ class GoldSettingsAccountOptionsTest extends TestCase
             'cogs_subject_id' => $cogs->id,
             'vat_subject_id' => $vat->id,
         ], $this->company->id, $this->company->fiscalYear->id);
+    }
+
+    public function test_existing_mapping_outside_its_account_family_is_reported_without_being_changed(): void
+    {
+        $sales = $this->createSubject('050003', SubjectType::CREDITOR);
+        $inventory = $this->createSubject('019', SubjectType::DEBTOR);
+        $cogs = $this->createSubject('070001', SubjectType::DEBTOR);
+        $vat = $this->createSubject('023001', SubjectType::BOTH);
+        $serviceRevenue = $this->createSubject('050002', SubjectType::CREDITOR);
+
+        $this->configureGoldRoots(compact('sales', 'inventory', 'cogs', 'vat'));
+
+        $settings = GoldAccountSetting::create([
+            'company_id' => $this->company->id,
+            'fiscal_year_id' => $this->company->fiscalYear->id,
+            'sales_subject_id' => $serviceRevenue->id,
+            'inventory_subject_id' => $inventory->id,
+            'cogs_subject_id' => $cogs->id,
+            'vat_subject_id' => $vat->id,
+        ]);
+
+        $view = app(GoldSettingsController::class)->index(app(GoldAccountOptions::class));
+
+        $this->assertSame(['حساب درآمد فروش'], $view->getData()['invalidAccountMappings']);
+        $this->assertSame($serviceRevenue->id, $settings->fresh()->sales_subject_id);
     }
 
     public function test_valid_mapping_uses_four_distinct_account_families(): void
