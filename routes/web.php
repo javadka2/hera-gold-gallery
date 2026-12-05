@@ -32,8 +32,6 @@ Route::middleware(['auth', 'permission:access-super-admin-panel', 'ensure-featur
 
     Route::middleware('check-permission')->group(function () {
         Route::put('/settings', [Controllers\AboutController::class, 'updateGlobalConfigs'])->name('update-global-configs');
-        Route::resource('permissions', Controllers\Management\PermissionController::class)->except(['show']);
-        Route::resource('roles', Controllers\Management\RoleController::class)->except(['show']);
     });
 });
 

@@ -116,10 +116,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // Invoice payments
             'invoices.payments' => ['store', 'store-cheque', 'destroy', 'create-document', 'destroy-document'],
 
-            // Users / Roles / Permissions / Configs
+            // Users / Configs. Access roles remain fixed system data assigned through user management.
             'users' => [...self::CRUD, 'create-employee', 'impersonate'],
-            'permissions' => self::CRUD_NO_SHOW,
-            'roles' => self::CRUD_NO_SHOW,
             'configs' => self::CRUD,
 
             // HR

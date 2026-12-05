@@ -41,6 +41,22 @@ class UserCreationTest extends TestCase
             ->assertSee(__('Create User'));
     }
 
+
+    public function test_role_and_permission_administration_pages_are_removed(): void
+    {
+        $this->get('/management/roles')->assertNotFound();
+        $this->get('/management/permissions')->assertNotFound();
+    }
+
+    public function test_management_navigation_keeps_users_without_role_or_permission_admin_links(): void
+    {
+        $this->get(route('users.index'))
+            ->assertOk()
+            ->assertSee(__('Users'))
+            ->assertDontSee('/management/roles')
+            ->assertDontSee('/management/permissions');
+    }
+
     public function test_super_admin_can_open_internal_user_creation_form(): void
     {
         $this->get(route('users.create'))

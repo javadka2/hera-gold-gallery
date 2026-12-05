@@ -28,18 +28,6 @@
             'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
         ],
         [
-            __('Roles'),
-            route('roles.index'),
-            request()->routeIs('roles.*'),
-            'M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Zm-3 9 2 2 4-4',
-        ],
-        [
-            __('Permissions'),
-            route('permissions.index'),
-            request()->routeIs('permissions.*'),
-            'M15 7a4 4 0 1 0-7.9 1H3v4h3v3h3v-3h2.1A4 4 0 0 0 15 7Z',
-        ],
-        [
             __('Activity log'),
             route('management.activity-logs.index'),
             request()->routeIs('management.activity-logs.*'),
