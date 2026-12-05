@@ -30,6 +30,12 @@
 
         <section class="rounded-xl border border-base-300 p-4 space-y-3">
             <h2 class="text-lg font-bold">نگاشت چهار حساب دفتر کل در سال مالی فعلی</h2>
+            @if (!empty($invalidAccountMappings))
+                <div class="alert alert-warning">
+                    حساب‌های ذخیره‌شده برای {{ implode('، ', $invalidAccountMappings) }} در گروه مجاز این بخش نیستند.
+                    هیچ حسابی حذف نشده است؛ لطفاً حساب صحیح را از فهرست مربوط انتخاب و ذخیره کنید.
+                </div>
+            @endif
             <form method="post" action="{{ route('gold.settings.accounts') }}" class="grid gap-3 md:grid-cols-2">@csrf
                 @foreach([
                     'sales_subject_id' => ['caption' => 'حساب درآمد فروش', 'subjects' => $salesSubjects],
