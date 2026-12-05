@@ -172,7 +172,7 @@ final class GoldAccountOptions
 
             if (! $isAllowed) {
                 throw ValidationException::withMessages([
-                    'accounts' => 'حساب انتخاب‌شده برای «'.$role['label'].'» باید از حساب اصلی '.$role['fallback_code'].' یا زیرحساب‌های همان گروه باشد.',
+                    'accounts' => 'حساب انتخاب‌شده برای «'.$role['label'].'» باید از حساب اصلی تعریف‌شده برای همین کاربرد یا زیرحساب‌های همان گروه باشد.',
                 ]);
             }
         }
