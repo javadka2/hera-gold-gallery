@@ -48,7 +48,7 @@
             icon="M4 6l6 6 4-4 6 6M4 18h16" icon-class="bg-rose-50 text-[#f07662]" />
     </section>
 
-    <section class="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
+    <section class="mt-5 grid min-w-0 gap-5 lg:grid-cols-1">
         <x-management.card>
             <header class="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -288,25 +288,6 @@
                 </table>
             </div>
         </x-management.card>
-        <x-management.card :padded="false">
-            <header class="border-b border-slate-100 p-5 dark:border-slate-800">
-                <h2 class="font-bold">{{ __('Users by role') }}</h2>
-                <p class="mt-1 text-xs text-slate-400">{{ __('Current access distribution') }}</p>
-            </header>
-            <div class="p-5">
-                @if ($roles->isNotEmpty())
-                    <x-charts.bar-chart chart-id="management-users-by-role-chart" height-class="h-56 sm:h-64 lg:h-72"
-                        :datas="$viewModel['roleChartData']" :label="__('Users')" background-color="#b08a43" border-color="#8b672b"
-                        datalabel-color="#b08a43" />
-                @else
-                    <p class="py-8 text-center text-xs text-slate-400">{{ __('No roles are configured.') }}</p>
-                @endif
-                <a href="{{ route('roles.index') }}"
-                    class="mt-4 block rounded-xl border border-slate-200 px-3 py-2 text-center text-xs font-bold dark:border-slate-700">
-                    {{ __('Manage roles') }}
-                </a>
-            </div>
-        </x-management.card>
     </section>
 
     <section class="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
@@ -360,7 +341,7 @@
             <x-management.card>
                 <h2 class="font-bold">{{ __('Quick access') }}</h2>
                 <div class="mt-4 grid grid-cols-2 gap-3">
-                    @foreach ([[__('Fiscal years'), route('companies.index'), 'M3 21h18M6 21V7l6-4 6 4v14'], [__('Access control'), route('roles.index'), 'M12 3 4 7v5c0 5 3.4 8 8 9'], [__('Settings'), route('management.settings'), 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z']] as $action)
+                    @foreach ([[__('Fiscal years'), route('companies.index'), 'M3 21h18M6 21V7l6-4 6 4v14'], [__('Settings'), route('management.settings'), 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z']] as $action)
                         <a href="{{ $action[1] }}"
                             class="rounded-xl border border-slate-100 bg-slate-50 p-3 transition hover:border-[#16a394]/30 hover:bg-[#16a394]/5 dark:border-slate-800 dark:bg-slate-950/40"><span
                                 class="grid h-9 w-9 place-items-center rounded-lg bg-[#16a394]/10 text-[#16a394]"><svg

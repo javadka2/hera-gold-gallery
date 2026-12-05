@@ -20,7 +20,6 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Spatie\Permission\Models\Role;
 
 class HomeService
 {
@@ -208,11 +207,6 @@ class HomeService
                 ->latest()
                 ->limit(4)
                 ->get(),
-            'roles' => Role::query()
-                ->withCount('users')
-                ->orderByDesc('users_count')
-                ->orderBy('name')
-                ->get(),
         ];
 
         $metrics = $dashboard['metrics'];
@@ -237,7 +231,6 @@ class HomeService
                 max(0, $metrics['monthlyActiveUsers'] - $metrics['weeklyActiveUsers']),
                 max(0, $metrics['users'] - $metrics['monthlyActiveUsers']),
             ],
-            'roleChartData' => $dashboard['roles']->mapWithKeys(fn (Role $role): array => [$role->name => $role->users_count])->all(),
             'activityLabels' => $dashboard['activityTrend']->pluck('label')->map(fn (string $label): string => $this->localizedDayLabel($label))->all(),
             'maximumActivity' => max(1, $dashboard['activityTrend']->max('count')),
         ];

@@ -33,6 +33,17 @@ class UserCreationTest extends TestCase
         $this->actingAs($this->actor)->withSession(['interface_mode' => 'management']);
     }
 
+    public function test_management_dashboard_loads_without_role_administration_links(): void
+    {
+        $this->get(route('management.dashboard'))
+            ->assertOk()
+            ->assertSee(__('New users'))
+            ->assertSee(__('Latest fiscal years'))
+            ->assertDontSee(__('Users by role'))
+            ->assertDontSee(__('Manage roles'))
+            ->assertDontSee(__('Access control'));
+    }
+
     public function test_management_user_list_shows_create_user_action(): void
     {
         $this->get(route('users.index'))
