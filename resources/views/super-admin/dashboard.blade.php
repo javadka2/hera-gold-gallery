@@ -48,7 +48,7 @@
             icon="M4 6l6 6 4-4 6 6M4 18h16" icon-class="bg-rose-50 text-[#f07662]" />
     </section>
 
-    <section class="mt-5 grid min-w-0 gap-5 lg:grid-cols-1">
+    <section class="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
         <x-management.card>
             <header class="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -238,7 +238,7 @@
         </x-management.card>
     </section>
 
-    <section class="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
+    <section class="mt-5 grid min-w-0 gap-5 lg:grid-cols-1">
         <x-management.card class="overflow-hidden" :padded="false">
             <header
                 class="flex items-center justify-between border-b border-slate-100 p-5 sm:px-6 dark:border-slate-800">
