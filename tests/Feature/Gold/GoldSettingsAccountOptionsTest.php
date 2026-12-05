@@ -9,6 +9,7 @@ use App\Models\Config;
 use App\Models\Subject;
 use App\Services\Gold\GoldAccountOptions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
