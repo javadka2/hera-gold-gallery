@@ -54,9 +54,11 @@ final class GoldAccountOptions
             ->orderBy('code')
             ->get();
 
+        // ConfigSeeder stores these mappings per company (unique key + company_id).
+        // Some upsert-created config rows have a null fiscal_year_id, so do not
+        // apply a fiscal-year filter to this company-level mapping.
         $configValues = Config::withoutGlobalScopes()
             ->where('company_id', $companyId)
-            ->where('fiscal_year_id', $fiscalYearId)
             ->whereIn('key', array_column(self::ROLES, 'config_key'))
             ->pluck('value', 'key');
 
@@ -73,8 +75,22 @@ final class GoldAccountOptions
                 ? $subjects->firstWhere('id', $configuredRootId)
                 : null;
 
-            // ConfigSeeder's canonical account code is a safe fallback when
-            // a company has not yet had its account config row created.
+            // A company-level config can still point at the previous fiscal
+            // year's subject ID. Resolve that ID to its code, then find the
+            // corresponding subject in the active fiscal year.
+            if (! $root && $configuredRootId > 0) {
+                $configuredCode = Subject::withoutGlobalScopes()
+                    ->where('company_id', $companyId)
+                    ->whereKey($configuredRootId)
+                    ->value('code');
+
+                if ($configuredCode) {
+                    $root = $subjects->firstWhere('code', $configuredCode);
+                }
+            }
+
+            // ConfigSeeder's canonical account code is the final fallback
+            // when no usable company-level mapping exists.
             $root ??= $subjects->firstWhere('code', $role['fallback_code']);
 
             if (! $root) {
