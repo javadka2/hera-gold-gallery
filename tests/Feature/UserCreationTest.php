@@ -61,7 +61,19 @@ class UserCreationTest extends TestCase
     {
         $this->get(route('users.create'))
             ->assertOk()
-            ->assertSee(route('users.store'), false);
+            ->assertSee(route('users.store'), false)
+            ->assertSee('name="role[]"', false);
+    }
+
+    public function test_management_user_list_still_displays_each_users_assigned_role(): void
+    {
+        $user = User::factory()->create(['name' => 'Accountant User']);
+        $user->assignRole(Role::firstOrCreate(['name' => 'Accountant']));
+
+        $this->get(route('users.index'))
+            ->assertOk()
+            ->assertSee('Accountant User')
+            ->assertSee('Accountant');
     }
 
     public function test_super_admin_can_create_user_with_role_and_company_from_inside_the_app(): void
