@@ -1,19 +1,19 @@
 <?php
 
-namespace App\\Http\\Controllers\\Gold;
+namespace App\Http\Controllers\Gold;
 
-use App\\Domain\\Gold\\Exact;
-use App\\Enums\\SubjectType;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Gold\\GoldAccountSetting;
-use App\\Models\\Gold\\GoldRateSnapshot;
-use App\\Models\\Gold\\GoldTaxPolicy;
-use App\\Models\\Subject;
-use App\\Services\\Gold\\GoldAccountingService;
-use App\\Support\\Gold\\GoldDecimalInput;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Domain\Gold\Exact;
+use App\Enums\SubjectType;
+use App\Http\Controllers\Controller;
+use App\Models\Gold\GoldAccountSetting;
+use App\Models\Gold\GoldRateSnapshot;
+use App\Models\Gold\GoldTaxPolicy;
+use App\Models\Subject;
+use App\Services\Gold\GoldAccountingService;
+use App\Support\Gold\GoldDecimalInput;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class GoldSettingsController extends Controller
 {
@@ -43,7 +43,7 @@ class GoldSettingsController extends Controller
             'rate_per_gram_750_toman' => GoldDecimalInput::normalize($request->input('rate_per_gram_750_toman')),
         ]);
         $data = $request->validate([
-            'rate_per_gram_750_toman' => ['required','regex:/^[1-9]\\d*$/D'],
+            'rate_per_gram_750_toman' => ['required','regex:/^[1-9]\d*$/D'],
             'source_reference' => 'nullable|string|max:500',
         ]);
         GoldRateSnapshot::create([
@@ -61,7 +61,7 @@ class GoldSettingsController extends Controller
     {
         $data = $request->validate([
             'effective_from' => 'required|date_format:Y-m-d',
-            'vat_percent' => ['required','numeric','between:0,100','regex:/^(?:0|[1-9]\\d*)(?:\\.\\d{1,2})?$/D'],
+            'vat_percent' => ['required','numeric','between:0,100','regex:/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/D'],
             'source_reference' => 'required|string|max:500',
         ]);
         $percent = Exact::percent($data['vat_percent']);
