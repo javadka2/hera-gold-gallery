@@ -157,13 +157,18 @@ class GoldSettingsAccountOptionsTest extends TestCase
 
         $this->configureGoldRoots(compact('sales', 'inventory', 'cogs', 'vat'));
 
-        app(GoldAccountOptions::class)->assertMapping([
+        $options = app(GoldAccountOptions::class);
+        $options->assertMapping([
             'sales_subject_id' => $sales->id,
             'inventory_subject_id' => $inventory->id,
             'cogs_subject_id' => $cogs->id,
             'vat_subject_id' => $vat->id,
         ], $this->company->id, $this->company->fiscalYear->id);
 
-        $this->assertTrue(true);
+        $lists = $options->forCompanyAndFiscalYear($this->company->id, $this->company->fiscalYear->id);
+        $this->assertSame([$sales->id], $lists['sales_subject_id']->modelKeys());
+        $this->assertSame([$inventory->id], $lists['inventory_subject_id']->modelKeys());
+        $this->assertSame([$cogs->id], $lists['cogs_subject_id']->modelKeys());
+        $this->assertSame([$vat->id], $lists['vat_subject_id']->modelKeys());
     }
 }
