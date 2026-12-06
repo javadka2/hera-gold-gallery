@@ -435,6 +435,7 @@ class GoldRetailPostingTest extends TestCase
     public function test_gold_sale_form_and_receipt_expose_payment_options_and_follow_up_collection(): void
     {
         $this->withoutMiddleware();
+        $this->withoutVite();
         view()->share('errors', new \Illuminate\Support\ViewErrorBag());
         $piece = $this->receive();
 
