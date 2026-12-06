@@ -1,0 +1,52 @@
+name: Gold Retail Payment Tests
+
+on:
+  push:
+    branches:
+      - feat/gold-retail-payment-methods
+  pull_request:
+    branches:
+      - fix/hera-workspace-navigation-auth
+    paths:
+      - 'app/**'
+      - 'database/**'
+      - 'routes/**'
+      - 'resources/views/gold/**'
+      - 'tests/Feature/Gold/GoldRetailPostingTest.php'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'phpunit.xml'
+      - '.github/workflows/gold-retail-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gold-retail-feature-tests:
+    name: Gold retail feature tests (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, dom, fileinfo, intl, mbstring, pdo_sqlite, sqlite3, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan config:clear
+
+      - name: Run gold retail feature tests
+        run: php artisan test --no-interaction --filter=GoldRetailPostingTest
