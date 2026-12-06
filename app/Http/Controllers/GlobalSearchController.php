@@ -67,7 +67,7 @@ class GlobalSearchController extends Controller
             }
 
             if ($user->can('customers.show')) {
-                $customers = Customer::query()
+                $customers = Customer::customers()
                     ->where(fn ($query) => $query
                         ->where('name', 'like', $like)
                         ->orWhere('mobile', 'like', $like)

@@ -22,7 +22,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=hera1">
     <link rel="stylesheet" href="{{ asset('css/hera-tokens.css') }}?v=3">
     <link rel="stylesheet" href="{{ asset('css/hera-workspace.css') }}?v=7">
-    <script src="{{ asset('js/hera-workspace.js') }}?v=3" defer></script>
+    <script src="{{ asset('js/hera-workspace.js') }}?v=4" defer></script>
     <script>try { document.documentElement.dataset.heraSidebar = localStorage.getItem('hera.sidebar') || 'expanded'; } catch (e) {}</script>
 </head>
 
@@ -50,7 +50,7 @@
                         <span aria-hidden="true" class="text-lg">&times;</span>
                     </label>
                 </div>
-                <x-hera-mode-links />
+                <x-hera-mode-links workspace="accounting" />
                 <ul class="app-mobile-menu menu mt-2 w-full gap-1 border-t border-base-content/10 text-sm" data-main-menu data-hera-accounting-menu>
                     <x-menu />
                 </ul>

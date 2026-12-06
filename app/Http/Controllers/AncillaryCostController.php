@@ -71,7 +71,7 @@ class AncillaryCostController extends Controller
             ];
         })->values()->all();
 
-        $customers = Customer::with('group')->orderBy('name', 'asc')->limit(20)->get();
+        $customers = Customer::suppliers()->with('group')->orderBy('name', 'asc')->limit(20)->get();
         $ancillaryCost = new AncillaryCost;
         if ($invoice) {
             $ancillaryCost->invoice_id = $invoice->id;
@@ -147,8 +147,8 @@ class AncillaryCostController extends Controller
             ];
         })->toArray();
 
-        $customerIdsForSelect = Customer::orderBy('name', 'asc')->limit(20)->pluck('id');
-        $customers = Customer::with('group')->whereIn('id', $customerIdsForSelect->push($ancillaryCost->customer_id)->unique())
+        $customerIdsForSelect = Customer::suppliers()->orderBy('name', 'asc')->limit(20)->pluck('id');
+        $customers = Customer::suppliers()->with('group')->whereIn('id', $customerIdsForSelect->push($ancillaryCost->customer_id)->unique())
             ->orderBy('name', 'asc')->get();
 
         // Calculate VAT percentage: (vat_amount / subtotal_before_vat) * 100
@@ -305,10 +305,10 @@ class AncillaryCostController extends Controller
 
         $searchedInCustomersGroups = collect();
         if ($groupMatches->isNotEmpty()) {
-            $searchedInCustomersGroups = Customer::with('group')->whereIn('group_id', $groupMatches)->limit(30)->get($returnableFields);
+            $searchedInCustomersGroups = Customer::suppliers()->with('group')->whereIn('group_id', $groupMatches)->limit(30)->get($returnableFields);
         }
 
-        $searchedInCustomers = Customer::with('group')->where('name', 'like', "%{$q}%")->limit(30)->get($returnableFields);
+        $searchedInCustomers = Customer::suppliers()->with('group')->where('name', 'like', "%{$q}%")->limit(30)->get($returnableFields);
 
         $customers = $searchedInCustomers->merge($searchedInCustomersGroups)->unique('id');
 
@@ -318,14 +318,14 @@ class AncillaryCostController extends Controller
                 'groupId' => 0,
                 'groupName' => 'General',
                 'text' => $customer->name,
-                'type' => 'customer',
+                'type' => 'supplier',
             ])->all(),
         ];
 
         if ($customers->isNotEmpty()) {
             $results[] = [
                 'id' => 'group_customers',
-                'headerGroup' => 'customer',
+                'headerGroup' => 'supplier',
                 'options' => $options,
             ];
         }

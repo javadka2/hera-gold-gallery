@@ -26,7 +26,7 @@ class CrmDashboardService
         $yearSellByCustomer = $this->netSellByCustomer($yearStart, $yearEnd);
         $monthSellByCustomer = $this->netSellByCustomer($monthStart, $monthEnd);
 
-        $customers = Customer::query()
+        $customers = Customer::customers()
             ->with('group:id,name')
             ->get(['id', 'name', 'group_id', 'subject_id']);
 

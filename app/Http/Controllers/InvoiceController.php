@@ -161,6 +161,7 @@ class InvoiceController extends Controller
     public function create(Request $request)
     {
         $isBeginningInventory = $request->invoice_type === 'beginning_inventory';
+        $partyRoleColumn = in_array($request->invoice_type, ['buy', 'return_buy'], true) ? 'is_supplier' : 'is_customer';
 
         if (! $isBeginningInventory && empty(config('amir.inventory'))) {
             return redirect()->route('configs.index')->with('error', __('Inventory Subject is not configured. Please set it in configurations.'));
@@ -210,17 +211,17 @@ class InvoiceController extends Controller
                 $services = Service::with('subject', 'serviceGroup')->whereIn('id', $serviceIds)->get();
 
                 $customerIds = $returnInvoices->pluck('customer.id')->unique();
-                $customers = Customer::with('group')->whereIn('id', $customerIds)->get();
+                $customers = Customer::with('group')->where($partyRoleColumn, true)->whereIn('id', $customerIds)->get();
             }
 
             // Last-years returns have no linked invoice in the active fiscal year, so their customer and items must be selected manually.
             $products = $products->merge(Product::with('inventorySubject', 'productGroup')->orderBy('name')->limit(20)->get())->unique('id')->values();
             $services = $services->merge(Service::with('subject', 'serviceGroup')->orderBy('name')->limit(20)->get())->unique('id')->values();
-            $customers = $customers->merge(Customer::with('group')->orderBy('name')->limit(20)->get())->unique('id')->values();
+            $customers = $customers->merge(Customer::with('group')->where($partyRoleColumn, true)->orderBy('name')->limit(20)->get())->unique('id')->values();
         } else {
             $products = Product::with('inventorySubject', 'productGroup')->orderBy('name')->limit(20)->get();
             $services = Service::with('subject', 'serviceGroup')->orderBy('name')->limit(20)->get();
-            $customers = Customer::with('group')->orderBy('name')->limit(20)->get();
+            $customers = Customer::with('group')->where($partyRoleColumn, true)->orderBy('name')->limit(20)->get();
         }
 
         $returnInvoices = $returnInvoices->map(function ($invoice) { // Format invoices for select box
@@ -391,7 +392,8 @@ class InvoiceController extends Controller
             }
         }
 
-        $customerIdsForSelect = Customer::orderBy('name')->limit(20)->pluck('id');
+        $partyRoleColumn = in_array($invoice->invoice_type, [InvoiceType::BUY, InvoiceType::RETURN_BUY], true) ? 'is_supplier' : 'is_customer';
+        $customerIdsForSelect = Customer::where($partyRoleColumn, true)->orderBy('name')->limit(20)->pluck('id');
         $productIdsForSelect = Product::orderBy('name')->limit(20)->pluck('id');
         $serviceIdsForSelect = Service::orderBy('name')->limit(20)->pluck('id');
         $previousDocumentNumber = floor(Document::max('number') ?? 0);
@@ -406,7 +408,7 @@ class InvoiceController extends Controller
         $services = Service::with(['subject', 'serviceGroup'])->whereIn('id', $serviceIdsForSelect->merge($selectedServiceIds)->unique())
             ->orderBy('name')->get();
 
-        $customers = Customer::with('group')->whereIn('id', $customerIdsForSelect->push($invoice->customer_id)->unique())
+        $customers = Customer::with('group')->where($partyRoleColumn, true)->whereIn('id', $customerIdsForSelect->push($invoice->customer_id)->unique())
             ->orderBy('name')->get();
         $warehouses = Warehouse::get();
 
@@ -598,9 +600,12 @@ class InvoiceController extends Controller
     {
         $validated = $request->validate([
             'q' => 'required|string|max:100',
+            'party_type' => 'nullable|in:customer,supplier',
         ]);
 
         $q = $validated['q'];
+        $partyType = $validated['party_type'] ?? 'customer';
+        $partyRoleColumn = $partyType === 'supplier' ? 'is_supplier' : 'is_customer';
         $results = [];
 
         $returnableFields = ['id', 'name', 'group_id'];
@@ -609,17 +614,17 @@ class InvoiceController extends Controller
 
         $searchedInCustomersGroups = collect();
         if ($groupMatches->isNotEmpty()) {
-            $searchedInCustomersGroups = Customer::with('group')->whereIn('group_id', $groupMatches)->limit(30)->get($returnableFields);
+            $searchedInCustomersGroups = Customer::with('group')->where($partyRoleColumn, true)->whereIn('group_id', $groupMatches)->limit(30)->get($returnableFields);
         }
 
-        $searchedInCustomers = Customer::with('group')->where('name', 'like', "%{$q}%")->limit(30)->get($returnableFields);
+        $searchedInCustomers = Customer::with('group')->where($partyRoleColumn, true)->where('name', 'like', "%{$q}%")->limit(30)->get($returnableFields);
 
         $customers = $searchedInCustomers->merge($searchedInCustomersGroups)->unique('id');
 
         if ($customers->isNotEmpty()) {
             $results[] = [
                 'id' => 'group_customers',
-                'headerGroup' => 'customer',
+                'headerGroup' => $partyType,
                 'options' => $this->groupItems($customers, 'group'),
             ];
         }

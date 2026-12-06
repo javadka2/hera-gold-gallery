@@ -15,6 +15,8 @@ class CustomerService
     {
         return DB::transaction(function () use ($data) {
             $data['company_id'] ??= getActiveLegacyCompany();
+            $data['is_customer'] ??= true;
+            $data['is_supplier'] ??= false;
             $subjectCode = $data['subject_code'] ?? null;
             unset($data['subject_code']);
 

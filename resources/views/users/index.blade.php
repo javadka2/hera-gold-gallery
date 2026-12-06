@@ -8,6 +8,12 @@
             <h2 class="mt-1 text-2xl font-bold tracking-tight">{{ __('Platform users') }}</h2>
             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ __('Manage accounts, company assignments, and access roles.') }}</p>
         </div>
+        @can('users.create')
+            <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+                {{ __('Create User') }}
+            </a>
+        @endcan
     </div>
 
     <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">

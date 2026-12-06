@@ -57,10 +57,18 @@ class GoldRetailPostingTest extends TestCase
             ]);
         }
         $this->supplier = Customer::create([
-            'company_id' => $this->company->id, 'name' => 'Supplier', 'subject_id' => $accounts['supplier']->id,
+            'company_id' => $this->company->id,
+            'name' => 'Supplier',
+            'subject_id' => $accounts['supplier']->id,
+            'is_customer' => false,
+            'is_supplier' => true,
         ]);
         $this->buyer = Customer::create([
-            'company_id' => $this->company->id, 'name' => 'Buyer', 'subject_id' => $accounts['buyer']->id,
+            'company_id' => $this->company->id,
+            'name' => 'Buyer',
+            'subject_id' => $accounts['buyer']->id,
+            'is_customer' => true,
+            'is_supplier' => false,
         ]);
         $this->category = GoldPieceCategory::create([
             'company_id' => $this->company->id, 'name' => 'انگشتر', 'sort_order' => 10, 'is_active' => true,
@@ -88,6 +96,31 @@ class GoldRetailPostingTest extends TestCase
             'source_reference' => 'VAT policy, test only',
             'approved_by' => $this->user->id,
         ]);
+    }
+
+    public function test_tax_policy_can_be_registered_without_source_reference(): void
+    {
+        $this->withoutMiddleware();
+
+        $response = $this->actingAs($this->user)
+            ->from(route('gold.settings.index'))
+            ->post(route('gold.settings.tax'), [
+                'effective_from' => '2026-04-01',
+                'vat_percent' => '10.5',
+            ]);
+
+        $response->assertRedirect(route('gold.settings.index'));
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('gold_tax_policies', [
+            'company_id' => $this->company->id,
+            'effective_from' => '2026-04-01',
+            'vat_percent' => '10.50',
+            'source_reference' => 'ورود دستی توسط کاربر',
+            'approved_by' => $this->user->id,
+        ]);
+
+        $this->assertSame(2, GoldTaxPolicy::where('company_id', $this->company->id)->count());
     }
 
     private function receive(): GoldPiece
@@ -295,8 +328,25 @@ class GoldRetailPostingTest extends TestCase
         $piece->reserved_until = now()->subMinute();
         $piece->save();
 
+        // The reservation expires, so a different valid customer may buy it.
+        // A supplier-only record is no longer a valid sale customer.
+        $otherBuyerSubject = Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'Other buyer',
+            'code' => '706',
+            'parent_id' => null,
+            'type' => SubjectType::DEBTOR,
+        ]);
+        $otherBuyer = Customer::create([
+            'company_id' => $this->company->id,
+            'name' => 'Other buyer',
+            'subject_id' => $otherBuyerSubject->id,
+            'is_customer' => true,
+            'is_supplier' => false,
+        ]);
+
         $input = [
-            'customer_id' => $this->supplier->id, 'weight_g' => '1.235', 'karat' => '18',
+            'customer_id' => $otherBuyer->id, 'weight_g' => '1.235', 'karat' => '18',
             'making_fee_percent' => '15', 'seller_profit_percent' => '7', 'tax_percent' => '10',
         ];
         $quote = app(GoldRetailService::class)->quote($this->user, $piece->id, $input);

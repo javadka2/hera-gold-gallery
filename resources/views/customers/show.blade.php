@@ -229,6 +229,34 @@
                 </div>
             </div>
 
+            {{-- Gold CRM follow-ups belong to the customer record in accounting as well. --}}
+            <div class="divider text-lg font-semibold">مناسبت‌ها و پیگیری‌های مشتری</div>
+            <div class="overflow-x-auto">
+                <table class="table w-full">
+                    <thead>
+                        <tr><th>موضوع</th><th>تاریخ</th><th>یادداشت</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse($followups as $followup)
+                            <tr>
+                                <td class="font-semibold">{{ $followup->title }}</td>
+                                <td>
+                                    @if($followup->recurs_annually)
+                                        {{ localizeNumber($followup->event_day) }} {{ \App\Models\Gold\GoldCrmFollowup::JALALI_MONTHS[$followup->event_month] ?? '' }}
+                                        <span class="badge badge-info badge-sm">هر سال</span>
+                                    @else
+                                        {{ $followup->due_date ? formatDate($followup->due_date) : '—' }}
+                                    @endif
+                                </td>
+                                <td>{{ $followup->note ?: '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3" class="py-6 text-center text-base-content/60">برای این مشتری هنوز مناسبتی ثبت نشده است.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
             {{-- Comments — the add action sits right next to the table so it's obvious --}}
             <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
                 <h3 class="text-lg font-semibold">{{ __('Comments') }}</h3>

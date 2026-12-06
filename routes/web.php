@@ -32,8 +32,6 @@ Route::middleware(['auth', 'permission:access-super-admin-panel', 'ensure-featur
 
     Route::middleware('check-permission')->group(function () {
         Route::put('/settings', [Controllers\AboutController::class, 'updateGlobalConfigs'])->name('update-global-configs');
-        Route::resource('permissions', Controllers\Management\PermissionController::class)->except(['show']);
-        Route::resource('roles', Controllers\Management\RoleController::class)->except(['show']);
     });
 });
 
@@ -71,7 +69,7 @@ Route::group(['middleware' => ['auth', 'check-permission', 'ensure-feature-enabl
         Route::post('/settings/accounts', [\App\Http\Controllers\Gold\GoldSettingsController::class, 'accounts'])->name('settings.accounts');
         Route::get('/followups', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'index'])->name('followups.index');
         Route::post('/followups', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'store'])->name('followups.store');
-        Route::post('/followups/{followup}/complete', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'complete'])->name('followups.complete');
+        Route::delete('/followups/{followup}', [\App\Http\Controllers\Gold\GoldFollowupController::class, 'destroy'])->whereNumber('followup')->name('followups.destroy');
     });
 
     Route::get('/home/summary/{metric}', [Controllers\HomeController::class, 'summaryMetric'])->name('home.summary');
@@ -115,6 +113,7 @@ Route::group(['middleware' => ['auth', 'check-permission', 'ensure-feature-enabl
     Route::get('customers/export', [Controllers\CustomerController::class, 'export'])->name('customers.export');
     Route::get('customers/import', [Controllers\CustomerController::class, 'importForm'])->name('customers.import');
     Route::post('customers/import', [Controllers\CustomerController::class, 'import'])->name('customers.import.store');
+    Route::resource('suppliers', Controllers\SupplierController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('customers', Controllers\CustomerController::class);
     Route::resource('customer-groups', Controllers\CustomerGroupController::class);
     Route::get('bank-accounts/search-bank', [Controllers\BankAccountController::class, 'searchBank'])->name('bank-accounts.search-bank');
@@ -173,7 +172,7 @@ Route::group(['middleware' => ['auth', 'check-permission', 'ensure-feature-enabl
         Route::post('companies/{company}/closing-wizard/step1', [Controllers\CompanyController::class, 'closingWizardStep1'])->name('companies.closing-wizard.step1');
         Route::post('companies/{company}/closing-wizard/step3', [Controllers\CompanyController::class, 'closingWizardStep3'])->name('companies.closing-wizard.step3');
         Route::post('companies/{company}/closing-wizard/recalculate', [Controllers\CompanyController::class, 'recalculateClosingDocument'])->name('companies.closing-wizard.recalculate');
-        Route::resource('users', Controllers\Management\UserController::class)->except(['show', 'create', 'store']);
+        Route::resource('users', Controllers\Management\UserController::class)->except(['show']);
         Route::resource('configs', Controllers\ConfigController::class);
     });
 

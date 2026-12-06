@@ -113,14 +113,14 @@
                     refreshCustomerSelect();
                 }
             ">
-                <span class="flex flex-wrap text-gray-500 w-full">{{ __('Customer') }}</span>
+                <span class="flex flex-wrap text-gray-500 w-full">{{ 'تأمین‌کننده' }}</span>
 
                 <template x-if="customerSelectRender">
-                    <x-select-box url="{{ route('invoices.search-customer') }}" :options="[['headerGroup' => 'customer', 'options' => $customers]]"
+                    <x-select-box url="{{ route('invoices.search-customer', ['party_type' => 'supplier']) }}" :options="[['headerGroup' => 'supplier', 'options' => $customers]]"
                         x-model="selectedValue" x-init="if (!selectedValue && customer_id) {
                             selectedValue = 'customer-' + customer_id;
                         }
-                        disabled = !lastYearsInvoices;" placeholder="{{ __('Select Customer') }}"
+                        disabled = !lastYearsInvoices;" placeholder="{{ 'انتخاب تأمین‌کننده' }}"
                         @selected="customer_id = $event.detail.id;" :disabled="!$includeLastYearsInvoices"
                         x-on:include-last-years-invoices-changed.window="disabled = !$event.detail.enabled" />
                 </template>

@@ -43,3 +43,18 @@ html[dir="rtl"] .hera-auth .hera-auth-eyebrow {letter-spacing:0;}
 .hera-auth .hera-auth-header :focus-visible {outline-color:var(--hera-brand-gold-light);}
 @media(max-width:720px){.hera-auth .hera-auth-shell{background-position:70% center;}.hera-auth .hera-auth-stage{justify-content:center;padding:20px 18px 30px;}.hera-auth .hera-auth-card{padding:26px 24px;}.hera-auth .hera-auth-header{padding:18px 20px;}.hera-auth .hera-auth-footer{justify-content:center;text-align:center;}.hera-auth .hera-auth-card h1{font-size:22px;}}
 @media(max-width:360px){.hera-auth .hera-auth-card{padding:20px 17px;}.hera-auth .hera-auth-stage{padding:12px 10px 24px;}.hera-auth .hera-auth-options{font-size:11px;}}
+
+/* Keep auth controls inside their card even when the base Vite stylesheet is delayed. */
+.hera-auth .hera-auth-stage,
+.hera-auth .hera-auth-card,
+.hera-auth .hera-auth-card *,
+.hera-auth .hera-auth-card *::before,
+.hera-auth .hera-auth-card *::after { box-sizing:border-box; }
+.hera-auth .hera-auth-stage { min-width:0; }
+.hera-auth .hera-auth-card { min-width:0; max-width:100%; }
+.hera-auth .hera-auth-card form,
+.hera-auth .hera-auth-field,
+.hera-auth .hera-auth-password { width:100%; min-width:0; max-width:100%; }
+.hera-auth .hera-auth-card input:not([type=hidden]):not([type=checkbox]):not([type=radio]),
+.hera-auth .hera-auth-card select { min-width:0; max-width:100%; margin:0; }
+.hera-auth .hera-auth-password input { direction:ltr; text-align:left; }

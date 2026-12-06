@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\CustomerGroup;
+use App\Models\Gold\GoldCrmFollowup;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -726,4 +727,96 @@ class CustomerTest extends TestCase
         $response->assertRedirect(route('customers.index'));
         $response->assertSessionHasNoErrors();
     }
+
+    public function test_supplier_records_are_separate_from_customer_list(): void
+    {
+        $permissions = collect(['suppliers.index', 'suppliers.create', 'suppliers.store'])
+            ->map(fn (string $name) => Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']));
+        $this->user->givePermissionTo($permissions);
+
+        $response = $this->actingAs($this->user)->post(route('suppliers.store'), [
+            'name' => 'Supplier Only Test',
+            'group_id' => $this->customerGroup->id,
+            'type' => 'individual',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(route('suppliers.index'));
+
+        $supplier = Customer::where('name', 'Supplier Only Test')->firstOrFail();
+        $this->assertFalse($supplier->is_customer);
+        $this->assertTrue($supplier->is_supplier);
+
+        $customerList = $this->actingAs($this->user)->get(route('customers.index'));
+        $customerList->assertOk()->assertDontSee('Supplier Only Test');
+
+        $supplierList = $this->actingAs($this->user)->get(route('suppliers.index'));
+        $supplierList->assertOk()->assertSee('Supplier Only Test')->assertDontSee($this->customer->name);
+    }
+
+    public function test_annual_customer_followups_are_visible_on_the_customer_profile(): void
+    {
+        GoldCrmFollowup::create([
+            'company_id' => $this->companyId,
+            'customer_id' => $this->customer->id,
+            'title' => 'سالگرد ازدواج',
+            'note' => 'تماس برای پیشنهاد هدیه',
+            'event_month' => 9,
+            'event_day' => 12,
+            'recurs_annually' => true,
+            'due_date' => null,
+            'assigned_to' => $this->user->id,
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('customers.show', $this->customer));
+
+        $response->assertOk();
+        $response->assertSee('سالگرد ازدواج');
+        $response->assertSee('هر سال');
+        $response->assertSee('آذر');
+        $response->assertSee('تماس برای پیشنهاد هدیه');
+        // Limit this assertion to the follow-up table; other parts of the
+        // customer profile may legitimately contain their own status fields.
+        $response->assertSeeInOrder([
+            '<th>موضوع</th>',
+            '<th>تاریخ</th>',
+            '<th>یادداشت</th>',
+        ], false);
+        $response->assertDontSee('<th>وضعیت</th>', false);
+    }
+
+    public function test_followup_can_be_deleted_and_disappears_from_the_customer_profile(): void
+    {
+        $followup = GoldCrmFollowup::create([
+            'company_id' => $this->companyId,
+            'customer_id' => $this->customer->id,
+            'title' => 'سالگرد تولد',
+            'note' => 'تماس برای تبریک',
+            'event_month' => 9,
+            'event_day' => 15,
+            'recurs_annually' => true,
+            'due_date' => null,
+            'assigned_to' => $this->user->id,
+        ]);
+
+        $permission = Permission::firstOrCreate(['name' => 'gold.followups.*', 'guard_name' => 'web']);
+        $this->user->givePermissionTo($permission);
+
+        $list = $this->actingAs($this->user)->get(route('gold.followups.index'));
+        $list->assertOk()
+            ->assertSee('سالگرد تولد')
+            ->assertSee('حذف')
+            ->assertDontSee('وضعیت')
+            ->assertDontSee('انجام شد');
+
+        $this->actingAs($this->user)
+            ->delete(route('gold.followups.destroy', $followup))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('gold_crm_followups', ['id' => $followup->id]);
+
+        $profile = $this->actingAs($this->user)->get(route('customers.show', $this->customer));
+        $profile->assertOk()->assertDontSee('سالگرد تولد');
+    }
+
 }

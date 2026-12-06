@@ -22,7 +22,7 @@ final class HeraRetiredFeatures
             }
         }
         return in_array($name, [
-            'register', 'register.email', 'users.create', 'users.store', 'users.verify',
+            'register', 'register.email', 'users.verify',
             'users.create-employee', 'users.impersonate', 'companies.create', 'companies.store',
             'companies.destroy', 'warehouses.create', 'warehouses.store', 'warehouses.destroy',
             'warehouses.transfer', 'warehouses.transfer.store', 'warehouses.transfer-history',

@@ -57,7 +57,7 @@ class StoreAncillaryCostRequest extends FormRequest
         return [
             'amount' => 'required|numeric|min:0|max:'.self::DECIMAL_18_2_MAX,
             'invoice_id' => 'required|integer|exists:invoices,id',
-            'customer_id' => 'required|integer|exists:customers,id',
+            'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('is_supplier', true)],
             'vatPrice' => 'nullable|numeric|min:0|max:'.self::DECIMAL_18_2_MAX,
             'vatPercentage' => 'nullable|numeric|min:0|max:100',
             'date' => ['required', 'date', 'after_or_equal:invoice_date'],

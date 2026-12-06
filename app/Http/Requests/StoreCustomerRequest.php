@@ -29,7 +29,7 @@ class StoreCustomerRequest extends FormRequest
     public function rules(): array
     {
         /** @var Customer|null $customer */
-        $customer = $this->route('customer');
+        $customer = $this->route('customer') ?? $this->route('supplier');
         $customerId = $customer?->id;
 
         return [

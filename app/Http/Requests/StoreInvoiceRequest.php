@@ -323,6 +323,7 @@ class StoreInvoiceRequest extends FormRequest
         $invoiceType = $this->effectiveInvoiceType();
         $isReturnInvoice = in_array($invoiceType, [InvoiceType::RETURN_BUY->valueName(), InvoiceType::RETURN_SELL->valueName()], true);
         $isBeginningInventory = $invoiceType === InvoiceType::BEGINNING_INVENTORY->valueName();
+        $partyRoleColumn = in_array($invoiceType, [InvoiceType::BUY->valueName(), InvoiceType::RETURN_BUY->valueName()], true) ? 'is_supplier' : 'is_customer';
 
         $rules = [
             'title' => 'nullable|string|min:2|max:255',
@@ -330,7 +331,7 @@ class StoreInvoiceRequest extends FormRequest
             'date' => 'required|date',
 
             'invoice_type' => ['required', Rule::in($isEditing ? [$invoiceType] : InvoiceType::valueNames())],
-            'customer_id' => Rule::when(! $isBeginningInventory, ['required', 'exists:customers,id', 'integer'], ['nullable']),
+            'customer_id' => Rule::when(! $isBeginningInventory, ['required', 'integer', Rule::exists('customers', 'id')->where($partyRoleColumn, true)], ['nullable']),
             'invoice_id' => Rule::when($invoice !== null, ['required', 'integer', 'exists:invoices,id']),
             'include_last_years_invoices' => 'nullable|boolean',
             'returned_invoice_id' => 'nullable|integer|exists:invoices,id',
