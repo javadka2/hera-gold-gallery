@@ -49,4 +49,4 @@ jobs:
           php artisan config:clear
 
       - name: Run gold retail feature tests
-        run: php artisan test --no-interaction --filter=GoldRetailPostingTest
+        run: php artisan test --filter=GoldRetailPostingTest
