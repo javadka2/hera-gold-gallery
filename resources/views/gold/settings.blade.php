@@ -20,10 +20,9 @@
 
         <section class="rounded-xl border border-base-300 p-4 space-y-3">
             <h2 class="text-lg font-bold">قانون مالیاتی — آخرین نرخ: {{ $policy?->vat_percent ?? 'تنظیم نشده' }}٪</h2>
-            <form method="post" action="{{ route('gold.settings.tax') }}" class="grid gap-3 md:grid-cols-4">@csrf
+            <form method="post" action="{{ route('gold.settings.tax') }}" class="grid gap-3 md:grid-cols-3">@csrf
                 <input type="date" class="input input-bordered" name="effective_from" value="{{ date('Y-m-d') }}" required>
                 <input class="input input-bordered" name="vat_percent" placeholder="درصد مالیات" required>
-                <input class="input input-bordered" name="source_reference" placeholder="شماره قانون/بخشنامه رسمی" required>
                 <button class="btn btn-primary" type="submit">ثبت نسخه قانون</button>
             </form>
         </section>
