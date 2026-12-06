@@ -213,9 +213,15 @@ class PaymentService
     {
         DB::transaction(function () use ($payment) {
             $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+            if ($lockedPayment->gold_deal_id) {
+                throw ValidationException::withMessages(['payment' => 'دریافت متصل به فروش قطعی طلا قابل حذف نیست.']);
+            }
 
             if ($lockedPayment->cheque_id) { // payment with cheque
                 $lockedCheque = Cheque::query()->lockForUpdate()->findOrFail($lockedPayment->cheque_id);
+                if ($lockedCheque->payments()->whereNotNull('gold_deal_id')->exists()) {
+                    throw ValidationException::withMessages(['payment' => 'چک متصل به فروش قطعی طلا از مسیر عمومی قابل حذف نیست.']);
+                }
 
                 $invoices = Invoice::whereIn('id', $lockedCheque->payments()->whereNotNull('invoice_id')->pluck('invoice_id')->unique())->get();
 
@@ -255,6 +261,11 @@ class PaymentService
     public function removePaymentDocument(Payment $payment): void
     {
         DB::transaction(function () use ($payment) {
+            if ($payment->gold_deal_id) {
+                throw ValidationException::withMessages([
+                    'payment' => 'سند دریافت فروش قطعی طلا از مسیر اصلاحی قابل تغییر است.',
+                ]);
+            }
             if ($payment->cheque_id) {
                 throw ValidationException::withMessages([
                     'payment' => __('A cheque payment document is managed through the cheque lifecycle.'),
@@ -281,6 +292,12 @@ class PaymentService
 
             if ($payment->document_id) {
                 $decision->addMessage('error', __('This payment already has an accounting document.'));
+
+                return $decision;
+            }
+
+            if ($payment->gold_deal_id) {
+                $decision->addMessage('error', 'سند دریافت فروش قطعی طلا از مسیر فروش گالری مدیریت می‌شود.');
 
                 return $decision;
             }

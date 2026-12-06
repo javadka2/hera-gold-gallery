@@ -6,7 +6,7 @@
     <a href="{{ route('gold.pieces.create') }}" @class(['hera-nav-item', 'is-active' => request()->routeIs('gold.pieces.create')])><span aria-hidden="true">＋</span> <span class="hera-nav-label">ثبت خرید قطعه</span></a>
 @endcanany
 @can('gold.sales.*')
-    <a href="{{ route('gold.pieces.index', ['status' => 'available']) }}#pieces-list" @class(['hera-nav-item', 'is-active' => request()->routeIs('gold.sales.*')])><span aria-hidden="true">▤</span> <span class="hera-nav-label">فروش از موجودی</span> <small>نسیه</small></a>
+    <a href="{{ route('gold.pieces.index', ['status' => 'available']) }}#pieces-list" @class(['hera-nav-item', 'is-active' => request()->routeIs('gold.sales.*')])><span aria-hidden="true">▤</span> <span class="hera-nav-label">فروش از موجودی</span> <small>نقد / چک / نسیه</small></a>
 @endcan
 <div class="hera-nav-separator"></div>
 @can('gold.followups.*')

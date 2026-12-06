@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Document;
 use App\Models\DocumentFile;
+use App\Models\ChequeHistory;
 use App\Models\Gold\GoldDeal;
 use App\Models\Gold\GoldPiece;
+use App\Models\Payment;
 use App\Models\Subject;
 use App\Models\Transaction;
 use App\Models\User;
@@ -97,6 +99,8 @@ class DocumentService
      */
     public static function updateDocument(Document $document, array $data)
     {
+        self::assertMutableDocument($document);
+
         $validator = Validator::make($data, [
             'number' => 'nullable|decimal:0,2',
             'title' => 'nullable|string|min:3|max:255',
@@ -123,6 +127,8 @@ class DocumentService
      */
     public static function createTransaction(Document $document, array $data)
     {
+        self::assertMutableDocument($document);
+
         $validator = Validator::make($data, [
             'subject_id' => 'required|integer',
             'desc' => 'nullable|string',
@@ -156,6 +162,10 @@ class DocumentService
      */
     public static function updateTransaction(Transaction $transaction, array $data)
     {
+        if ($transaction->document) {
+            self::assertMutableDocument($transaction->document);
+        }
+
         $validator = Validator::make($data, [
             'subject_id' => 'integer',
             'user_id' => 'integer',
@@ -181,6 +191,7 @@ class DocumentService
 
     public static function updateDocumentTransactions(int $documentId, array $transactionsData): void
     {
+        self::assertMutableDocument(Document::findOrFail($documentId));
         DB::beginTransaction();
 
         $existingTransactionIds = [];
@@ -203,14 +214,19 @@ class DocumentService
         DB::commit();
     }
 
-    public static function deleteDocument(int $documentId): void
+    public static function deleteDocument(int $documentId, bool $allowGoldChequeReplacement = false): void
     {
         // Perform this guard BEFORE deleting document attachments on disk.
         // DB rollback cannot restore files removed by DocumentFileService.
+        $goldDealPayments = Payment::where('document_id', $documentId)->whereNotNull('gold_deal_id');
+        $hasProtectedGoldPayment = $goldDealPayments->exists()
+            && ! ($allowGoldChequeReplacement && $goldDealPayments->whereNotNull('cheque_id')->exists());
         if (GoldDeal::where('document_id', $documentId)->exists()
-            || GoldPiece::where('acquisition_document_id', $documentId)->exists()) {
+            || GoldPiece::where('acquisition_document_id', $documentId)->exists()
+            || $hasProtectedGoldPayment
+            || self::isGoldDealChequeLifecycleDocument($documentId)) {
             throw ValidationException::withMessages([
-                'document' => 'سند خرید یا فروش طلا قطعی است و حذف مستقیم آن مجاز نیست.',
+                'document' => 'سند خرید، فروش یا دریافت قطعی طلا است و حذف مستقیم آن مجاز نیست.',
             ]);
         }
         $documentFileService = new DocumentFileService;
@@ -225,9 +241,36 @@ class DocumentService
         });
     }
 
+    private static function isGoldDealChequeLifecycleDocument(int $documentId): bool
+    {
+        $goldDealChequeIds = Payment::query()
+            ->whereNotNull('gold_deal_id')
+            ->whereNotNull('cheque_id')
+            ->select('cheque_id');
+
+        return ChequeHistory::query()
+            ->where('document_id', $documentId)
+            ->whereNotNull('from_status')
+            ->whereIn('cheque_id', $goldDealChequeIds)
+            ->exists();
+    }
+
+    private static function assertMutableDocument(Document $document): void
+    {
+        if (GoldDeal::where('document_id', $document->id)->exists()
+            || GoldPiece::where('acquisition_document_id', $document->id)->exists()
+            || Payment::where('document_id', $document->id)->whereNotNull('gold_deal_id')->exists()
+            || self::isGoldDealChequeLifecycleDocument($document->id)) {
+            throw ValidationException::withMessages([
+                'document' => 'سند خرید، فروش یا دریافت قطعی طلا فقط از مسیر اصلاحی قابل تغییر است.',
+            ]);
+        }
+    }
+
     public static function changeDocumentStatus(Document $document, User $user, string $status): void
     {
         DB::transaction(function () use ($document, $user, $status) {
+            self::assertMutableDocument($document);
             match ($status) {
                 'approved' => self::approveDocument($user, $document),
                 'unapproved' => self::unapproveDocument($user, $document),
