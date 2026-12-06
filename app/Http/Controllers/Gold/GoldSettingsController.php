@@ -77,7 +77,6 @@ class GoldSettingsController extends Controller
         $data = $request->validate([
             'effective_from' => 'required|date_format:Y-m-d',
             'vat_percent' => ['required','numeric','between:0,100','regex:/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/D'],
-            'source_reference' => 'required|string|max:500',
         ]);
         $percent = Exact::percent($data['vat_percent']);
         // Historical policies are append-only. An equal date must be rejected, not overwritten.
@@ -85,7 +84,7 @@ class GoldSettingsController extends Controller
             'company_id' => getActiveLegacyCompany(),
             'effective_from' => $data['effective_from'],
             'vat_percent' => $percent,
-            'source_reference' => $data['source_reference'],
+            'source_reference' => 'ورود دستی توسط کاربر',
             'approved_by' => $request->user()->id,
         ]);
         return back()->with('success', 'قانون مالیاتی نسخه‌دار ثبت شد.');
