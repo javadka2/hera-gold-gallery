@@ -439,7 +439,7 @@ class GoldRetailPostingTest extends TestCase
         view()->share('errors', new \Illuminate\Support\ViewErrorBag());
         $piece = $this->receive();
 
-        $this->actingAs($this->user)->get(route('gold.sales.create', $piece->id))
+        $this->actingAs($this->user)->post(route('gold.sales.quote', $piece->id), $this->saleInput($piece))
             ->assertOk()
             ->assertSee('روش تسویه فروش')
             ->assertSee('نقدی / کارت‌خوان / واریز بانکی')
