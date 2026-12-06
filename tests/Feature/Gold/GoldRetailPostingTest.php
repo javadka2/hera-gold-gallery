@@ -98,6 +98,31 @@ class GoldRetailPostingTest extends TestCase
         ]);
     }
 
+    public function test_tax_policy_can_be_registered_without_source_reference(): void
+    {
+        $this->withoutMiddleware();
+
+        $response = $this->actingAs($this->user)
+            ->from(route('gold.settings.index'))
+            ->post(route('gold.settings.tax'), [
+                'effective_from' => '2026-04-01',
+                'vat_percent' => '10.5',
+            ]);
+
+        $response->assertRedirect(route('gold.settings.index'));
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('gold_tax_policies', [
+            'company_id' => $this->company->id,
+            'effective_from' => '2026-04-01',
+            'vat_percent' => '10.50',
+            'source_reference' => 'ورود دستی توسط کاربر',
+            'approved_by' => $this->user->id,
+        ]);
+
+        $this->assertSame(2, GoldTaxPolicy::where('company_id', $this->company->id)->count());
+    }
+
     private function receive(): GoldPiece
     {
         return app(GoldRetailService::class)->receivePiece($this->user, [
