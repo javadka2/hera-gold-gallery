@@ -119,13 +119,13 @@ class GoldRetailPostingTest extends TestCase
         $response->assertRedirect(route('gold.settings.index'));
         $response->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('gold_tax_policies', [
-            'company_id' => $this->company->id,
-            'effective_from' => '2026-04-01',
-            'vat_percent' => '10.50',
-            'source_reference' => 'ورود دستی توسط کاربر',
-            'approved_by' => $this->user->id,
-        ]);
+        $policy = GoldTaxPolicy::where('company_id', $this->company->id)
+            ->where('source_reference', 'ورود دستی توسط کاربر')
+            ->firstOrFail();
+
+        $this->assertSame('2026-04-01', $policy->effective_from->toDateString());
+        $this->assertEquals(10.5, (float) $policy->vat_percent);
+        $this->assertEquals($this->user->id, $policy->approved_by);
 
         $this->assertSame(2, GoldTaxPolicy::where('company_id', $this->company->id)->count());
     }
