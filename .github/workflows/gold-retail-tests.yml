@@ -51,3 +51,6 @@ jobs:
 
       - name: Run gold retail feature tests
         run: php artisan test --filter=GoldRetailPostingTest
+
+      - name: Run cheque, payment, and document regression tests
+        run: php artisan test tests/Feature/ChequeManagementTest.php tests/Feature/InvoicePaymentTest.php tests/Feature/DocumentImportExportTest.php
