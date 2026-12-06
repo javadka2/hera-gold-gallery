@@ -44,6 +44,7 @@ jobs:
 
       - name: Prepare Laravel environment
         run: |
+          mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache
           cp .env.example .env
           php artisan key:generate --force
           php artisan config:clear
