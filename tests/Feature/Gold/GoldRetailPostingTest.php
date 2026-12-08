@@ -268,7 +268,7 @@ class GoldRetailPostingTest extends TestCase
             'amir.cash_book' => $this->buyer->subject_id,
         ]);
 
-        $ids = app(PaymentService::class)->settlementSubjectIds();
+        $ids = app(PaymentService::class)->goldRetailSettlementSubjectIds();
 
         $this->assertContains($bankLeaf->id, $ids);
         $this->assertContains($cashLeaf->id, $ids);
