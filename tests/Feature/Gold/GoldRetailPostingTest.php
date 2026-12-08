@@ -507,6 +507,7 @@ class GoldRetailPostingTest extends TestCase
             ->assertSee('چک دریافتی')
             ->assertSee('صندوق')
             ->assertDontSee('value="cash" disabled')
+            ->assertDontSee('value="cheque" disabled')
             ->assertDontSee('value="mixed" disabled')
             ->assertDontSee('برای دریافت نقدی یا بانکی، ابتدا حساب صندوق یا بانک را در حسابداری تعریف کنید.');
 
