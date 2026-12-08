@@ -51,8 +51,8 @@
                     href="{{ route('transactions.index', ['subject_id' => $customer->subject_id]) }}">
                     <div class="stat">
                         {{-- In legacy journals a negative value represents a debit (customer owes us). --}}
-                        <div class="stat-title text-base-content">مانده حساب ریالی</div>
-                        <div class="stat-value text-2xl {{ $subjectBalance < 0 ? 'text-error' : ($subjectBalance > 0 ? 'text-success' : 'text-base-content') }}" dir="ltr">{{ formatNumber(abs($subjectBalance)) }} <span class="text-sm font-normal">ریال</span></div>
+                        <div class="stat-title text-base-content">مانده حساب</div>
+                        <div class="stat-value text-2xl {{ $subjectBalance < 0 ? 'text-error' : ($subjectBalance > 0 ? 'text-success' : 'text-base-content') }}" dir="ltr">{{ formatMoney(abs($subjectBalance)) }} <span class="text-sm font-normal">{{ moneyDisplayUnit() }}</span></div>
                         <div class="stat-desc font-semibold">{{ $subjectBalance < 0 ? 'بدهکار به گالری' : ($subjectBalance > 0 ? 'بستانکار نزد گالری' : 'تسویه‌شده') }}</div>
                     </div>
                 </a>
@@ -60,7 +60,7 @@
                 <div class="stats shadow bg-gradient-to-br from-info/10 to-info/5 border border-info/20">
                     <div class="stat">
                         <div class="stat-title text-info">سقف اعتبار مجاز</div>
-                        <div class="stat-value text-info text-2xl">{{ formatNumber($customer->credit ?? 0) }}</div>
+                        <div class="stat-value text-info text-2xl">{{ formatMoney($customer->credit ?? 0) }}</div>
                         <div class="stat-desc">این عدد مانده بستانکاری مشتری نیست.</div>
                     </div>
                 </div>
@@ -382,7 +382,7 @@
                                         <div class="text-xs opacity-60">{{ $cheque->bankAccount->name }} - {{ localizeNumber($cheque->bankAccount->number) }}</div>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-center font-semibold">{{ formatNumber($cheque->amount) }}</td>
+                                <td class="px-4 py-3 text-center font-semibold">{{ formatMoney($cheque->amount) }}</td>
                                 <td class="px-4 py-3 {{ $cheque->due_date->isPast() && $isOutstanding ? 'text-error font-bold' : '' }}">
                                     {{ formatDate($cheque->due_date) }}
                                 </td>
@@ -451,7 +451,7 @@
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-center font-semibold">
-                                    {{ formatNumber(($order->amount ?? 0) - ($order->subtraction ?? 0)) }}
+                                    {{ formatMoney(($order->amount ?? 0) - ($order->subtraction ?? 0)) }}
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <a href="{{ route('invoices.show', $order) }}" class="btn btn-sm btn-info">{{ __('Show') }}</a>

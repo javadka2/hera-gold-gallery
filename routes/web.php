@@ -63,6 +63,8 @@ Route::group(['middleware' => ['auth', 'check-permission', 'ensure-feature-enabl
         Route::post('/pieces/{piece}/quote', [\App\Http\Controllers\Gold\GoldRetailController::class, 'quote'])->name('sales.quote');
         Route::post('/pieces/{piece}/sell', [\App\Http\Controllers\Gold\GoldRetailController::class, 'sell'])->name('sales.store');
         Route::get('/sales/{deal}', [\App\Http\Controllers\Gold\GoldRetailController::class, 'show'])->name('sales.show');
+        Route::post('/sales/{deal}/payments', [\App\Http\Controllers\Gold\GoldRetailController::class, 'storePayment'])->name('sales.payments.store');
+        Route::post('/sales/{deal}/payments/cheque', [\App\Http\Controllers\Gold\GoldRetailController::class, 'storeChequePayment'])->name('sales.payments.store-cheque');
         Route::get('/settings', [\App\Http\Controllers\Gold\GoldSettingsController::class, 'index'])->name('settings.index');
         Route::post('/settings/rate', [\App\Http\Controllers\Gold\GoldSettingsController::class, 'rate'])->name('settings.rate');
         Route::post('/settings/tax', [\App\Http\Controllers\Gold\GoldSettingsController::class, 'tax'])->name('settings.tax');

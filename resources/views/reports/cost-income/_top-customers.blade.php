@@ -36,7 +36,7 @@
                             {{ $row['name'] }}
                         </a>
                         <span class="font-mono">
-                            {{ formatNumber($row['amount']) }}
+                            {{ formatMoney($row['amount']) }}
                         </span>
                     </div>
                 @empty

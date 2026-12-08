@@ -78,7 +78,7 @@ final class GoldAccountingService
     }
 
     /** @param array<int, array{subject_id:int, value:string, desc:string}> $entries */
-    public function post(User $user, int $companyId, int $fiscalYearId, string $title, array $entries): Document
+    public function post(User $user, int $companyId, int $fiscalYearId, string $title, array $entries, ?string $date = null): Document
     {
         $balance = BigDecimal::zero();
         $transactions = [];
@@ -101,7 +101,7 @@ final class GoldAccountingService
 
         $doc = DocumentService::createDocument($user, [
             'company_id' => $companyId,
-            'date' => now()->toDateString(),
+            'date' => $date ?? now()->toDateString(),
             'title' => $title,
         ], $transactions);
         if ((int) $doc->fiscal_year_id !== $fiscalYearId) {

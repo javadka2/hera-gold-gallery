@@ -83,19 +83,19 @@
 
             <div class="divider text-lg font-semibold">{{ __('Pricing Information') }}</div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-3">
-                <x-stat-card :title="__('Selling Price')" :value="formatNumber($product->selling_price ?? 0)" type="info" />
-                <x-stat-card :title="__('Average Cost')" :value="formatNumber($product->average_cost ?? 0)" type="info" />
-                <x-stat-card :title="__('Last Cost Of Goods')" :value="formatNumber($product->lastCOG ?? 0)" type="info" />
-                <x-stat-card :title="__('Sales profit')" :value="formatNumber($product->salesProfit ?? 0)" type="success" />
+                <x-stat-card :title="__('Selling Price')" :value="formatMoney($product->selling_price ?? 0)" type="info" />
+                <x-stat-card :title="__('Average Cost')" :value="formatMoney($product->average_cost ?? 0)" type="info" />
+                <x-stat-card :title="__('Last Cost Of Goods')" :value="formatMoney($product->lastCOG ?? 0)" type="info" />
+                <x-stat-card :title="__('Sales profit')" :value="formatMoney($product->salesProfit ?? 0)" type="success" />
                 <x-stat-card :title="__('Discount Formula')" :value="$product->discount_formula ?? __('None')" type="info" />
             </div>
             @can('reports.ledger')
                 <div class="divider text-lg font-semibold">{{ __('Account Subjects') }}</div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-                    <x-stat-card-link :title="__('Income Subject')" :value="formatNumber(\App\Services\SubjectService::sumSubject($product->incomeSubject))" :link="route('transactions.index', ['subject_id' => $product->incomeSubject->id])" :currency="config('amir.currency') ?? __('Rial')" type="success" icon="income" />
-                    <x-stat-card-link :title="__('COGS Subject')" :value="formatNumber(\App\Services\SubjectService::sumSubject($product->cogsSubject))" :link="route('transactions.index', ['subject_id' => $product->cogsSubject->id])" :currency="config('amir.currency') ?? __('Rial')" type="error" icon="cogs" />
-                    <x-stat-card-link :title="__('Inventory Subject')" :value="formatNumber(\App\Services\SubjectService::sumSubject($product->inventorySubject))" :link="route('transactions.index', ['subject_id' => $product->inventorySubject->id])" :currency="config('amir.currency') ?? __('Rial')" type="info" icon="inventory" />
-                    <x-stat-card-link :title="__('Sales Returns Subject')" :value="formatNumber(\App\Services\SubjectService::sumSubject($product->salesReturnsSubject))" :link="route('transactions.index', ['subject_id' => $product->salesReturnsSubject->id])" :currency="config('amir.currency') ?? __('Rial')" type="warning" icon="returns" />
+                    <x-stat-card-link :title="__('Income Subject')" :value="formatMoney(\App\Services\SubjectService::sumSubject($product->incomeSubject))" :link="route('transactions.index', ['subject_id' => $product->incomeSubject->id])" :currency="moneyDisplayUnit()" type="success" icon="income" />
+                    <x-stat-card-link :title="__('COGS Subject')" :value="formatMoney(\App\Services\SubjectService::sumSubject($product->cogsSubject))" :link="route('transactions.index', ['subject_id' => $product->cogsSubject->id])" :currency="moneyDisplayUnit()" type="error" icon="cogs" />
+                    <x-stat-card-link :title="__('Inventory Subject')" :value="formatMoney(\App\Services\SubjectService::sumSubject($product->inventorySubject))" :link="route('transactions.index', ['subject_id' => $product->inventorySubject->id])" :currency="moneyDisplayUnit()" type="info" icon="inventory" />
+                    <x-stat-card-link :title="__('Sales Returns Subject')" :value="formatMoney(\App\Services\SubjectService::sumSubject($product->salesReturnsSubject))" :link="route('transactions.index', ['subject_id' => $product->salesReturnsSubject->id])" :currency="moneyDisplayUnit()" type="warning" icon="returns" />
                 </div>
             @endcan
             @if (isset($product->description) && $product->description)
@@ -187,7 +187,7 @@
                                 </td>
                                 <td class="px-4 py-3 text-center font-semibold">
                                     @if ($item->invoice->invoice_type === \App\Enums\InvoiceType::BUY)
-                                        {{ formatNumber($item->unit_price) }}
+                                        {{ formatMoney($item->unit_price) }}
                                     @else
                                         <span class="text-gray-400">-</span>
                                     @endif
@@ -203,21 +203,21 @@
                                         }
                                     @endphp
                                     @if ($ancillaryCost > 0)
-                                        {{ formatNumber($ancillaryCost) }}
+                                        {{ formatMoney($ancillaryCost) }}
                                     @else
                                         <span class="text-gray-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-center font-semibold">
                                     @if ($item->invoice->invoice_type === \App\Enums\InvoiceType::SELL)
-                                        {{ formatNumber($item->unit_price) }}
+                                        {{ formatMoney($item->unit_price) }}
                                     @else
                                         <span class="text-gray-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     @if ($item->unit_discount > 0)
-                                        <span class="badge badge-warning">{{ formatNumber($item->unit_discount) }}</span>
+                                        <span class="badge badge-warning">{{ formatMoney($item->unit_discount) }}</span>
                                     @else
                                         <span class="text-gray-400">-</span>
                                     @endif

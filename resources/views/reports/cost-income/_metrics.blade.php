@@ -1,11 +1,11 @@
 @php
-    $currency = config('amir.currency') ?? __('Rial');
+    $currency = moneyDisplayUnit();
     $profitValue = (int) ($profit ?? 0);
 
     $cards = [
         [
             'title' => __('Total Income'),
-            'value' => $totalIncome ?? 0,
+            'value' => moneyDisplayAmount($totalIncome ?? 0),
             'suffix' => $currency,
             'tone' => 'success',
             'series' => array_values($monthlyIncome ?? []),
@@ -13,7 +13,7 @@
         ],
         [
             'title' => __('Total Cost'),
-            'value' => $totalCost ?? 0,
+            'value' => moneyDisplayAmount($totalCost ?? 0),
             'suffix' => $currency,
             'tone' => 'error',
             'series' => array_values($monthlyCost ?? []),
@@ -21,9 +21,9 @@
         ],
         [
             'title' => __('Net Profit'),
-            'value' => abs((int) ($forecastProfit ?? $profitValue)),
-            'suffix' => ($forecastProfit ?? $profitValue) >= 0 ? __('Profit') : __('Loss'),
-            'detail' => __('Completed') . ': ' . localizeNumber(number_format(abs((float) ($actualCompletedProfit ?? 0)))) . ' ' . $currency . ' (' . localizeNumber(number_format((float) ($profitCompletionPercent ?? 0), 0)) . __('Percent sign') . ')',
+            'value' => moneyDisplayAmount(abs((int) ($forecastProfit ?? $profitValue))),
+            'suffix' => (($forecastProfit ?? $profitValue) >= 0 ? __('Profit') : __('Loss')) . ' (' . $currency . ')',
+            'detail' => __('Completed') . ': ' . formatMoney(abs((float) ($actualCompletedProfit ?? 0))) . ' ' . $currency . ' (' . localizeNumber(number_format((float) ($profitCompletionPercent ?? 0), 0)) . __('Percent sign') . ')',
             'progress' => $profitCompletionPercent ?? 0,
             'progressLabel' => __('FY forecast'),
             'tone' => ($forecastProfit ?? $profitValue) >= 0 ? 'success' : 'error',

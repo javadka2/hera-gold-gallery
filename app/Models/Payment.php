@@ -16,7 +16,9 @@ class Payment extends Model
         'settlement_subject_id',
         'creator_id',
         'invoice_id',
+        'gold_deal_id',
         'cheque_id',
+        'idempotency_key',
     ];
 
     protected $casts = [
@@ -64,5 +66,10 @@ class Payment extends Model
     public function cheque()
     {
         return $this->belongsTo(Cheque::class);
+    }
+
+    public function goldDeal()
+    {
+        return $this->belongsTo(\App\Models\Gold\GoldDeal::class);
     }
 }

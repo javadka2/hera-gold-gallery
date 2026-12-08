@@ -134,8 +134,8 @@ class HomeController extends Controller
 
         return response()->json([
             'metric' => $metric,
-            'formattedValue' => formatNumber($value),
-            'unit' => config('amir.currency') ?? __('Rial'),
+            'formattedValue' => formatMoney($value),
+            'unit' => moneyDisplayUnit(),
         ]);
     }
 }

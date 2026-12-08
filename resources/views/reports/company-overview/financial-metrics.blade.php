@@ -3,7 +3,7 @@
     $totalMonthlyIncome = collect($monthlyIncome ?? [])->sum();
     $totalMonthlyCost = collect($monthlyCost ?? [])->sum();
     $profitValue = (int) ($profit ?? 0);
-    $currency = config('amir.currency') ?? __('Rial');
+    $currency = moneyDisplayUnit();
     $profitPeriod = collect([
         filled($profitFilters['start_date_input'] ?? null) ? __('From') . ' ' . localizeNumber($profitFilters['start_date_input']) : null,
         filled($profitFilters['end_date_input'] ?? null) ? __('to') . ' ' . localizeNumber($profitFilters['end_date_input']) : null,
@@ -14,14 +14,14 @@
     $financialCards = [
         [
             'title' => __('Total Bank Balance'),
-            'value' => $totalBankBalance,
+            'value' => moneyDisplayAmount($totalBankBalance),
             'suffix' => $currency,
             'tone' => 'primary',
             'icon' => 'bank',
         ],
         [
             'title' => __('Income') . ' (' . __('Year to date') . ')',
-            'value' => $totalMonthlyIncome,
+            'value' => moneyDisplayAmount($totalMonthlyIncome),
             'suffix' => $currency,
             'tone' => 'success',
             'series' => $incomeSeries,
@@ -29,7 +29,7 @@
         ],
         [
             'title' => __('Cost') . ' (' . __('Year to date') . ')',
-            'value' => $totalMonthlyCost,
+            'value' => moneyDisplayAmount($totalMonthlyCost),
             'suffix' => $currency,
             'tone' => 'error',
             'series' => $costSeries,
@@ -67,10 +67,10 @@
 
             <div class="min-w-0" data-profit-metric>
                 <div class="truncate text-xl font-bold leading-8 text-base-content tabular-nums dark:text-slate-50">
-                    {{ formatNumber(abs($profitValue)) }}
+                    {{ formatMoney(abs($profitValue)) }}
                 </div>
                 <div class="text-xs text-base-content/60 dark:text-slate-400">
-                    {{ $profitValue >= 0 ? __('Profit') : __('Loss') }}
+                    {{ $profitValue >= 0 ? __('Profit') : __('Loss') }} ({{ moneyDisplayUnit() }})
                 </div>
             </div>
 

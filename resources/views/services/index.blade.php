@@ -97,9 +97,9 @@
                     <tr>
                         <th class="px-4 py-2">{{ __('Service Code') }}</th>
                         <th class="px-4 py-2">{{ __('Name') }}</th>
-                        <th class="px-4 py-2">{{ __('Sell price') }} ({{ config('amir.currency') ?? __('Rial') }})
+                        <th class="px-4 py-2">{{ __('Sell price') }} ({{ moneyDisplayUnit() }})
                         </th>
-                        <th class="px-4 py-2">{{ __('VAT') }} ({{ config('amir.currency') ?? __('Rial') }})
+                        <th class="px-4 py-2">{{ __('VAT') }} (%)
                         </th>
                         <th class="px-4 py-2">{{ __('Service group') }}</th>
                         <th class="px-4 py-2">{{ __('Action') }}</th>
@@ -114,7 +114,7 @@
                                 <a href="{{ route('services.show', $service) }}" class="text-primary">
                                     {{ $service->name }}</a>
                             </td>
-                            <td class="px-4 py-2">{{ formatNumber($service->selling_price) }}</td>
+                            <td class="px-4 py-2">{{ formatMoney($service->selling_price) }}</td>
                             <td class="px-4 py-2">{{ formatNumber($service->vat) }}%</td>
                             <td class="px-4 py-2">
                                 <a

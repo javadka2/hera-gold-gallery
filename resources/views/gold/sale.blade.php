@@ -71,7 +71,7 @@
                         @if((int) $quote['rounding_adjustment_rial'] !== 0)<div><dt>تعدیل گرد کردن</dt><dd dir="ltr">{{ number_format((int) \App\Domain\Gold\Exact::rialToToman($quote['rounding_adjustment_rial'])) }} <small>تومان</small></dd></div>@endif
                     </dl>
                     <div class="hera-sale-total"><span>قیمت نهایی فروش</span><strong dir="ltr">{{ number_format((int) \App\Domain\Gold\Exact::rialToToman($quote['total_rial'])) }} <small>تومان</small></strong></div>
-                    <p class="hera-sale-quote-explainer">این عملیات فروش نسیه است؛ پس از تأیید، موجودی قطعه خارج و سند حسابداری ثبت می‌شود. دریافت وجه در این مرحله انجام نمی‌شود.</p>
+                    <p class="hera-sale-quote-explainer">روش تسویه را انتخاب کنید. هر مبلغی که در زمان فروش دریافت نشود، به‌عنوان مانده بدهی مشتری ثبت خواهد شد.</p>
                     <form method="post" action="{{ route('gold.sales.store', $piece->id) }}" id="hera-sale-post-form" class="hera-sale-post-form">
                         @csrf
                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
@@ -79,9 +79,72 @@
                         <input type="hidden" name="tax_policy_id" value="{{ $quote['tax_policy_id'] }}">
                         <input type="hidden" name="expected_total_rial" value="{{ $quote['total_rial'] }}">
                         @foreach($input as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
-                        <label class="hera-sale-confirm-label"><input type="checkbox" name="credit_confirmation" value="1" required><span>تأیید می‌کنم که این فروش نسیه و قطعی است؛ قطعه از موجودی خارج و سند حسابداری ثبت می‌شود.</span></label>
+                        @php $quoteTotalToman = \App\Domain\Gold\Exact::rialToToman($quote['total_rial']); @endphp
+                        <section class="hera-panel hera-panel-pad mt-4" aria-labelledby="hera-sale-payment-heading">
+                            <div class="hera-panel-heading"><div><h2 id="hera-sale-payment-heading">روش تسویه فروش</h2><p>می‌توانید کل مبلغ را دریافت کنید یا بخشی از آن را به‌صورت بدهی مشتری باقی بگذارید.</p></div></div>
+                            <label class="hera-field">
+                                <span>روش پرداخت</span>
+                                <select id="hera-sale-payment-method" class="hera-select" name="payment_method">
+                                    <option value="credit" @selected(old('payment_method', 'credit') === 'credit')>نسیه کامل</option>
+                                    <option value="cash" @disabled($settlementSubjects->isEmpty()) @selected(old('payment_method') === 'cash')>نقدی / کارت‌خوان / واریز بانکی</option>
+                                    <option value="cheque" @selected(old('payment_method') === 'cheque')>چک دریافتی</option>
+                                    <option value="mixed" @disabled($settlementSubjects->isEmpty()) @selected(old('payment_method') === 'mixed')>ترکیبی: دریافت نقدی + چک + مانده نسیه</option>
+                                </select>
+                            </label>
+
+                            <div class="hera-fields mt-3" data-payment-fields="cash,mixed" hidden>
+                                <label class="hera-field">
+                                    <span>مبلغ دریافتی نقدی / بانکی (تومان)</span>
+                                    <input class="hera-input" type="text" name="cash_amount_toman" data-payment-required="true" data-total-toman="{{ $quoteTotalToman }}" inputmode="numeric" dir="ltr" value="{{ old('cash_amount_toman') }}">
+                                </label>
+                                <label class="hera-field">
+                                    <span>حساب دریافت</span>
+                                    <select class="hera-select" name="settlement_subject_id" data-payment-required="true">
+                                        <option value="">انتخاب صندوق یا حساب بانکی</option>
+                                        @foreach($settlementSubjects as $subject)
+                                            <option value="{{ $subject->id }}" @selected((string) old('settlement_subject_id') === (string) $subject->id)>{{ $subject->name }} — {{ $subject->formattedCode() }}</option>
+                                        @endforeach
+                                    </select>
+                                    <small>برای کارت‌خوان، حساب بانکی متصل به دستگاه را انتخاب کنید.</small>
+                                </label>
+                            </div>
+
+                            <div class="hera-fields mt-3" data-payment-fields="cheque,mixed" hidden>
+                                <label class="hera-field">
+                                    <span>مبلغ چک دریافتی (تومان)</span>
+                                    <input class="hera-input" type="text" name="cheque_amount_toman" data-payment-required="true" data-total-toman="{{ $quoteTotalToman }}" inputmode="numeric" dir="ltr" value="{{ old('cheque_amount_toman') }}">
+                                </label>
+                                <label class="hera-field">
+                                    <span>شناسه ۱۶ رقمی صیاد</span>
+                                    <input class="hera-input" type="text" name="sayad_number" data-payment-required="true" inputmode="numeric" minlength="16" maxlength="16" dir="ltr" value="{{ old('sayad_number') }}">
+                                </label>
+                                <label class="hera-field">
+                                    <span>تاریخ صدور چک</span>
+                                    <input class="hera-input" type="text" name="issue_date" data-jdp autocomplete="off" readonly data-payment-required="true" value="{{ old('issue_date', convertToJalali(now(), true)) }}">
+                                </label>
+                                <label class="hera-field">
+                                    <span>تاریخ سررسید چک</span>
+                                    <input class="hera-input" type="text" name="due_date" data-jdp autocomplete="off" readonly data-payment-required="true" value="{{ old('due_date') }}">
+                                </label>
+                                <label class="hera-field">
+                                    <span>شماره چک</span>
+                                    <input class="hera-input" type="text" name="cheque_number" dir="ltr" value="{{ old('cheque_number') }}">
+                                </label>
+                                <label class="hera-field">
+                                    <span>سریال چک</span>
+                                    <input class="hera-input" type="text" name="serial" dir="ltr" value="{{ old('serial') }}">
+                                </label>
+                                <label class="hera-field hera-field-full">
+                                    <span>توضیحات چک</span>
+                                    <input class="hera-input" type="text" name="payment_description" value="{{ old('payment_description') }}">
+                                </label>
+                            </div>
+                            @if($settlementSubjects->isEmpty())<p class="hera-sale-inline-warning mt-3">برای دریافت نقدی یا بانکی، ابتدا حساب صندوق یا بانک را در حسابداری تعریف کنید. فروش نسیه و چکی همچنان در دسترس است.</p>@endif
+                            <p class="hera-sale-quote-explainer mt-3">در روش ترکیبی، هر دو مبلغ نقدی و چکی ثبت می‌شوند و باقیمانده خودکار به حساب بدهی مشتری منتقل می‌شود.</p>
+                        </section>
+                        <label class="hera-sale-confirm-label"><input type="checkbox" name="credit_confirmation" value="1" required><span>تأیید می‌کنم فروش قطعی است؛ قطعه از موجودی خارج و سند فروش و دریافت‌های انتخاب‌شده ثبت می‌شوند.</span></label>
                         <div id="hera-sale-stale" class="hera-sale-inline-warning" role="status" hidden>اطلاعات تغییر کرده‌اند؛ برای محاسبه دوباره، دکمه محاسبه قیمت فروش را بزنید.</div>
-                        <button id="hera-sale-confirm" class="hera-btn hera-btn-primary hera-sale-submit" type="submit">تأیید و ثبت فروش نسیه</button>
+                        <button id="hera-sale-confirm" class="hera-btn hera-btn-primary hera-sale-submit" type="submit">تأیید و ثبت فروش</button>
                     </form>
                 @else
                     <div class="hera-sale-empty-quote"><span aria-hidden="true">◇</span><strong>هنوز پیش‌فاکتوری محاسبه نشده است</strong><p>قطعه، مشتری و درصدهای محاسبه را بررسی و سپس محاسبه قیمت فروش را انتخاب کنید.</p></div>
@@ -126,6 +189,26 @@
                 if (!postForm) return;
                 const fields = ['customer_id', 'weight_g', 'karat', 'making_fee_percent', 'seller_profit_percent', 'tax_percent'];
                 const snapshot = Object.fromEntries(fields.map(name => [name, name === 'customer_id' ? String(quoteForm.elements.namedItem(name).value) : normalizeDecimal(String(quoteForm.elements.namedItem(name).value))]));
+                const paymentMethod = document.getElementById('hera-sale-payment-method');
+                const updatePaymentPanels = () => {
+                    const method = paymentMethod ? paymentMethod.value : 'credit';
+                    if (method === 'cash' || method === 'cheque') {
+                        const amountField = postForm.elements.namedItem(method === 'cash' ? 'cash_amount_toman' : 'cheque_amount_toman');
+                        if (amountField && !amountField.value) amountField.value = amountField.dataset.totalToman || '';
+                    }
+                    postForm.querySelectorAll('[data-payment-fields]').forEach(panel => {
+                        const visible = panel.dataset.paymentFields.split(',').includes(method);
+                        panel.hidden = !visible;
+                        panel.querySelectorAll('input, select, textarea').forEach(field => {
+                            field.disabled = !visible;
+                            field.required = visible && field.dataset.paymentRequired === 'true';
+                        });
+                    });
+                };
+                if (paymentMethod) {
+                    paymentMethod.addEventListener('change', updatePaymentPanels);
+                    updatePaymentPanels();
+                }
                 const confirmButton = document.getElementById('hera-sale-confirm');
                 const staleNotice = document.getElementById('hera-sale-stale');
                 const updateConfirmation = () => {

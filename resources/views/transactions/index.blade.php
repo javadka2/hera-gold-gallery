@@ -64,9 +64,9 @@
                         <th class="p-2">{{ __('Subject Code') }}</th>
                         <th class="p-2">{{ __('Subject') }}</th>
                         <th class="p-2">{{ __('Description') }}</th>
-                        <th class="p-2 w-24">{{ __('Debit') }}</th>
-                        <th class="p-2 w-24">{{ __('Credit') }}</th>
-                        <th class="p-2 w-24">{{ __('Balance') }}</th>
+                        <th class="p-2 w-24">{{ __('Debit') }} ({{ moneyDisplayUnit() }})</th>
+                        <th class="p-2 w-24">{{ __('Credit') }} ({{ moneyDisplayUnit() }})</th>
+                        <th class="p-2 w-24">{{ __('Balance') }} ({{ moneyDisplayUnit() }})</th>
                         <th class="p-2 w-32">{{ __('Action') }}</th>
                     </thead>
                     <tbody>
@@ -77,7 +77,7 @@
                                 <td></td>
                                 <td></td>
                                 <td class="p-2">
-                                    {{ formatNumber(abs($openingBalance)) }} {{ $openingBalance >= 0 ? __('Cre') : __('Deb') }}
+                                    {{ formatMoney(abs($openingBalance)) }} {{ $openingBalance >= 0 ? __('Cre') : __('Deb') }}
                                 </td>
                                 <td class="p-2"></td>
                             </tr>
@@ -97,10 +97,10 @@
                                     {{ $transaction->subject?->name }}
                                 </td>
                                 <td class="p-2">{{ $transaction->desc }}</td>
-                                <td class="p-2 {{ $transaction->document->approved_at ? 'text-error' : 'text-error/50' }}">{{ $transaction->debit }}</td>
-                                <td class="p-2 {{ $transaction->document->approved_at ? 'text-success' : 'text-success/50' }}">{{ $transaction->credit }}</td>
+                                <td class="p-2 {{ $transaction->document->approved_at ? 'text-error' : 'text-error/50' }}">{{ $transaction->value < 0 ? formatMoney(abs($transaction->value)) : '' }}</td>
+                                <td class="p-2 {{ $transaction->document->approved_at ? 'text-success' : 'text-success/50' }}">{{ $transaction->value > 0 ? formatMoney($transaction->value) : '' }}</td>
                                 <td class="p-2 whitespace-nowrap">
-                                    {{ formatNumber(abs($transaction->balance)) }} {{ $transaction->balance >= 0 ? __('Cre') : __('Deb') }}
+                                    {{ formatMoney(abs($transaction->balance)) }} {{ $transaction->balance >= 0 ? __('Cre') : __('Deb') }}
                                 </td>
                                 <td class="p-2">
                                     <a href="{{ route('transactions.show', $transaction->id) }}" class="btn btn-sm btn-info">{{ __('View') }}</a>

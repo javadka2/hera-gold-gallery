@@ -71,11 +71,11 @@ function getActiveLegacyCompany(): int
  * @param  float|int  $number
  * @return string
  */
-function formatNumber($number)
+function formatNumber($number, int $precision = 2)
 {
     $locale = App::getLocale();
     $isPersian = $locale === 'fa' || $locale === 'fa_IR';
-    $formattedNumber = number_format(abs($number), 2);
+    $formattedNumber = number_format(abs($number), $precision);
 
     $formattedNumber = rtrim($formattedNumber, '0');
     $formattedNumber = rtrim($formattedNumber, '.');
@@ -89,6 +89,32 @@ function formatNumber($number)
     }
 
     return $formattedNumber;
+}
+
+/**
+ * Presentation only: Iranian rial values are shown in tomans.
+ * Never use these helpers for posting, validation, imports or external payloads.
+ */
+function moneyStoredInRials(): bool
+{
+    $currency = strtolower(trim((string) (config('amir.currency') ?? 'Rial')));
+
+    return in_array($currency, ['rial', 'irr', 'iranian rial', 'ریال', 'ريال'], true);
+}
+
+function moneyDisplayUnit(): string
+{
+    return moneyStoredInRials() ? __('Toman') : (string) config('amir.currency');
+}
+
+function moneyDisplayAmount($amount): float|int
+{
+    return moneyStoredInRials() ? ($amount ?? 0) / 10 : ($amount ?? 0) + 0;
+}
+
+function formatMoney($amount): string
+{
+    return formatNumber(moneyDisplayAmount($amount), moneyStoredInRials() ? 3 : 2);
 }
 
 function formatDocumentNumber(float $number)

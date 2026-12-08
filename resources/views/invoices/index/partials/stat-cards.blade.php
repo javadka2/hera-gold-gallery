@@ -30,5 +30,5 @@
         </a>
     @endforeach
     <x-stat-card :title="$quantityTitle" :value="$quantityValue" />
-    <x-stat-card :title="__('Invoices Amount')" :value="formatNumber($invoices->totalAmount)" />
+    <x-stat-card :title="__('Invoices Amount')" :value="formatMoney($invoices->totalAmount)" />
 </div>

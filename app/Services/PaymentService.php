@@ -32,6 +32,73 @@ class PaymentService
         return array_values(array_unique($ids));
     }
 
+    /**
+     * Gold retail uses the canonical chart roots as a fallback when legacy
+     * config IDs are missing or stale. Keep the general invoice payment
+     * account resolver above unchanged.
+     */
+    public function goldRetailSettlementSubjectIds(): array
+    {
+        $companyId = (int) getActiveLegacyCompany();
+        $bankRoot = $this->goldRetailSettlementRoot('bank', '010', $companyId);
+        $cashRoot = $this->goldRetailSettlementRoot('cash_book', '011', $companyId);
+
+        $candidateIds = array_map('intval', array_merge(
+            BankAccount::query()->whereNotNull('subject_id')->pluck('subject_id')->all(),
+            $bankRoot?->getAllDescendantIds() ?? [],
+            $cashRoot?->getAllDescendantIds() ?? [],
+        ));
+
+        $rootIds = array_map('intval', array_filter([$bankRoot?->id, $cashRoot?->id]));
+        $candidateIds = array_values(array_unique(array_diff($candidateIds, $rootIds)));
+
+        if ($candidateIds === []) {
+            return [];
+        }
+
+        return Subject::query()
+            ->where('company_id', $companyId)
+            ->whereIn('id', $candidateIds)
+            ->whereDoesntHave('children')
+            ->orderBy('code')
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+    }
+
+    public function goldRetailSettlementSubjects(): Collection
+    {
+        $ids = $this->goldRetailSettlementSubjectIds();
+
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        return Subject::query()
+            ->with('parent')
+            ->where('company_id', getActiveLegacyCompany())
+            ->whereIn('id', $ids)
+            ->orderBy('code')
+            ->get();
+    }
+
+    private function goldRetailSettlementRoot(string $configKey, string $code, int $companyId): ?Subject
+    {
+        $roots = Subject::query()
+            ->where('company_id', $companyId)
+            ->whereNull('parent_id');
+
+        $configuredId = (int) config('amir.'.$configKey);
+        if ($configuredId > 0) {
+            $configured = (clone $roots)->whereKey($configuredId)->first();
+            if ($configured && (string) $configured->code === $code) {
+                return $configured;
+            }
+        }
+
+        return $roots->where('code', $code)->first();
+    }
+
     public function settlementSubjects(): Collection
     {
         $ids = $this->settlementSubjectIds();
@@ -213,9 +280,15 @@ class PaymentService
     {
         DB::transaction(function () use ($payment) {
             $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+            if ($lockedPayment->gold_deal_id) {
+                throw ValidationException::withMessages(['payment' => 'دریافت متصل به فروش قطعی طلا قابل حذف نیست.']);
+            }
 
             if ($lockedPayment->cheque_id) { // payment with cheque
                 $lockedCheque = Cheque::query()->lockForUpdate()->findOrFail($lockedPayment->cheque_id);
+                if ($lockedCheque->payments()->whereNotNull('gold_deal_id')->exists()) {
+                    throw ValidationException::withMessages(['payment' => 'چک متصل به فروش قطعی طلا از مسیر عمومی قابل حذف نیست.']);
+                }
 
                 $invoices = Invoice::whereIn('id', $lockedCheque->payments()->whereNotNull('invoice_id')->pluck('invoice_id')->unique())->get();
 
@@ -255,6 +328,11 @@ class PaymentService
     public function removePaymentDocument(Payment $payment): void
     {
         DB::transaction(function () use ($payment) {
+            if ($payment->gold_deal_id) {
+                throw ValidationException::withMessages([
+                    'payment' => 'سند دریافت فروش قطعی طلا از مسیر اصلاحی قابل تغییر است.',
+                ]);
+            }
             if ($payment->cheque_id) {
                 throw ValidationException::withMessages([
                     'payment' => __('A cheque payment document is managed through the cheque lifecycle.'),
@@ -281,6 +359,12 @@ class PaymentService
 
             if ($payment->document_id) {
                 $decision->addMessage('error', __('This payment already has an accounting document.'));
+
+                return $decision;
+            }
+
+            if ($payment->gold_deal_id) {
+                $decision->addMessage('error', 'سند دریافت فروش قطعی طلا از مسیر فروش گالری مدیریت می‌شود.');
 
                 return $decision;
             }

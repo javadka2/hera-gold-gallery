@@ -1,0 +1,78 @@
+name: Gold Retail Payment Tests
+
+on:
+  push:
+    branches:
+      - feat/gold-retail-payment-methods
+  pull_request:
+    branches:
+      - fix/hera-workspace-navigation-auth
+    paths:
+      - 'app/**'
+      - 'database/**'
+      - 'routes/**'
+      - 'resources/views/**'
+      - 'resources/js/**'
+      - 'lang/**'
+      - 'tests/**'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'phpunit.xml'
+      - '.github/workflows/gold-retail-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gold-retail-feature-tests:
+    name: Gold retail feature tests (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, dom, fileinfo, intl, mbstring, pdo_sqlite, sqlite3, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan config:clear
+
+      - name: Audit explicit currency labels in UI
+        run: |
+          git grep -n -E "amir\.currency|\bRial\b|ریال" -- resources/views resources/js app/Http/Controllers app/View || true
+
+      - name: Run dashboard and money display tests
+        run: php artisan test tests/Feature/HomeServiceChartTest.php tests/Unit/MoneyDisplayTest.php
+
+      - name: Run gold retail feature tests
+        run: php artisan test --filter=GoldRetailPostingTest
+
+      - name: Run cheque, payment, and document regression tests
+        run: php artisan test tests/Feature/ChequeManagementTest.php tests/Feature/InvoicePaymentTest.php tests/Feature/DocumentImportExportTest.php

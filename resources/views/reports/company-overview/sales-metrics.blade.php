@@ -1,5 +1,5 @@
 @php
-    $currency = config('amir.currency') ?? __('Rial');
+    $currency = moneyDisplayUnit();
     $totalSales = $canSales ? collect($monthlySellAmount ?? [])->sum() : 0;
 
     $cards = [];
@@ -7,7 +7,7 @@
     if ($canSales) {
         $cards[] = [
             'title' => __('Sales') . ' (' . __('Year to date') . ')',
-            'value' => $totalSales,
+            'value' => moneyDisplayAmount($totalSales),
             'suffix' => $currency,
             'tone' => 'info',
             'icon' => 'sales',
@@ -17,7 +17,7 @@
     if ($canInventory) {
         $cards[] = [
             'title' => __('Warehouse'),
-            'value' => $totalWarehouseValue ?? 0,
+            'value' => moneyDisplayAmount($totalWarehouseValue ?? 0),
             'suffix' => $currency,
             'tone' => 'warning',
             'icon' => 'warehouse',
@@ -27,7 +27,7 @@
     if ($canSales) {
         $cards[] = [
             'title' => __('Buy') . ' (' . __('Year to date') . ')',
-            'value' => $totalBuyAmount ?? 0,
+            'value' => moneyDisplayAmount($totalBuyAmount ?? 0),
             'suffix' => $currency,
             'tone' => 'secondary',
             'icon' => 'buy',

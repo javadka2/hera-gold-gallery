@@ -37,7 +37,7 @@
                         {{ localizeNumber($customers->total()) }} {{ __('records') }}
                     </span>
                     <span class="badge {{ $balanceFilter === 'debt' ? 'badge-error badge-outline' : ($balanceFilter === 'credit' ? 'badge-success badge-outline' : 'badge-ghost') }}">
-                        {{ formatNumber($balanceSum) }} {{ __('Rial') }}
+                        {{ formatMoney($balanceSum) }} {{ moneyDisplayUnit() }}
                     </span>
                 </div>
 
@@ -147,7 +147,7 @@
                                             <span>
                                                 @if ($customer->subject)
                                                     <a href="{{ route('transactions.index', ['subject_id' => $customer->subject?->id]) }}" class="hover:text-primary">
-                                                        {{ formatNumber(app\Services\SubjectService::sumSubject($customer->subject)) }}
+                                                        {{ formatMoney(app\Services\SubjectService::sumSubject($customer->subject)) }}
                                                     </a>
                                                 @else
                                                     —

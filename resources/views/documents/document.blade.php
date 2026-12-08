@@ -87,8 +87,8 @@
                 <th class="border border-black p-2"></th>
                 <th class="border border-black p-2">{{ __('Code') }}</th>
                 <th class="border border-black p-2">{{ __('Description') }}</th>
-                <th class="border border-black p-2">{{ __('Debit') }}</th>
-                <th class="border border-black p-2">{{ __('Credit') }}</th>
+                <th class="border border-black p-2">{{ __('Debit') }} ({{ moneyDisplayUnit() }})</th>
+                <th class="border border-black p-2">{{ __('Credit') }} ({{ moneyDisplayUnit() }})</th>
             </tr>
         </thead>
         <tbody>
@@ -120,10 +120,10 @@
                             <small class="block truncate">{{ $transaction->desc }}</small>
                         </td>
                         <td class="border-x border-black p-2">
-                            {{ $transaction->value < 0 ? formatNumber($transaction->value * -1) : formatNumber(0) }}
+                            {{ $transaction->value < 0 ? formatMoney($transaction->value * -1) : formatMoney(0) }}
                         </td>
                         <td class="border-x border-black p-2">
-                            {{ $transaction->value > 0 ? formatNumber($transaction->value) : formatNumber(0) }}
+                            {{ $transaction->value > 0 ? formatMoney($transaction->value) : formatMoney(0) }}
                         </td>
                     </tr>
                 @endforeach
@@ -134,8 +134,8 @@
                 <td class="border border-black p-2 text-center"></td>
                 <td class="border border-black p-2"></td>
                 <td class="border border-black p-2 text-left font-bold">{{ __('Total Document:') }}</td>
-                <td class="border border-black p-2 font-bold">{{ formatNumber($sumDebt) }}</td>
-                <td class="border border-black p-2 font-bold">{{ formatNumber($sumCredit) }}</td>
+                <td class="border border-black p-2 font-bold">{{ formatMoney($sumDebt) }}</td>
+                <td class="border border-black p-2 font-bold">{{ formatMoney($sumCredit) }}</td>
             </tr>
             <tr>
                 <td colspan="5"> </td>

@@ -58,8 +58,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 17l5-5m0 0l-5-5m5 5H6" />
                         </svg>
                     </div>
-                    <div class="stat-title">{{ __('Debit') }}</div>
-                    <div class="stat-value text-lg text-error">{{ $transaction->debit ?: '-' }}</div>
+                    <div class="stat-title">{{ __('Debit') }} ({{ moneyDisplayUnit() }})</div>
+                    <div class="stat-value text-lg text-error">{{ $transaction->value < 0 ? formatMoney(abs($transaction->value)) : '-' }}</div>
                 </div>
 
                 <div class="stat">
@@ -68,8 +68,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 7l-5 5m0 0l5 5m-5-5h12" />
                         </svg>
                     </div>
-                    <div class="stat-title">{{ __('Credit') }}</div>
-                    <div class="stat-value text-lg text-success">{{ $transaction->credit ?: '-' }}</div>
+                    <div class="stat-title">{{ __('Credit') }} ({{ moneyDisplayUnit() }})</div>
+                    <div class="stat-value text-lg text-success">{{ $transaction->value > 0 ? formatMoney($transaction->value) : '-' }}</div>
                 </div>
 
                 <div class="stat">

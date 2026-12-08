@@ -216,13 +216,13 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-2">{{ formatNumber($product->totalSellCount) }}</td>
-                                <td class="px-4 py-2">{{ formatNumber($product->average_cost) }}</td>
-                                <td class="px-4 py-2">{{ formatNumber($product->selling_price) }}</td>
+                                <td class="px-4 py-2">{{ formatMoney($product->average_cost) }}</td>
+                                <td class="px-4 py-2">{{ formatMoney($product->selling_price) }}</td>
                                 @can('reports.journal')
-                                    <td class="px-4 py-2">{{ formatNumber($product->salesProfit) }}</td>
+                                    <td class="px-4 py-2">{{ formatMoney($product->salesProfit) }}</td>
                                     <td class="px-4 py-2">
                                         {{ $product->totalSell != 0 ? formatNumber(round(($product->salesProfit / $product->totalSell) * 100, 2)) : 0 }}%</td>
-                                    <td class="px-4 py-2">{{ formatNumber($product->totalSell) }}</td>
+                                    <td class="px-4 py-2">{{ formatMoney($product->totalSell) }}</td>
                                 @endcan
                                 <td class="px-4 py-2">
                                     <a href="{{ route('product-groups.show', $product->productGroup) }}">{{ $product->productGroup->name }}</a>

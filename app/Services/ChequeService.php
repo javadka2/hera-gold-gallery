@@ -11,7 +11,9 @@ use App\Models\ChequeHistory;
 use App\Models\Customer;
 use App\Models\Document;
 use App\Models\Invoice;
+use App\Models\Gold\GoldDeal;
 use App\Models\Payment;
+use Brick\Math\BigDecimal;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -45,8 +47,19 @@ class ChequeService
             $purpose = ChequeType::from((int) $data['purpose']);
             $this->validateRegistrationData($data, $direction);
             $invoice = ! empty($data['invoice_id']) ? Invoice::findOrFail($data['invoice_id']) : null;
+            $goldDeal = ! empty($data['gold_deal_id'])
+                ? GoldDeal::where('company_id', getActiveLegacyCompany())
+                    ->where('fiscal_year_id', getActiveFiscalYear())
+                    ->lockForUpdate()->findOrFail($data['gold_deal_id'])
+                : null;
+            if ($invoice && $goldDeal) {
+                throw ValidationException::withMessages(['gold_deal_id' => __('A cheque cannot settle an invoice and a gold sale at the same time.')]);
+            }
             if ($invoice) {
                 $this->validateInvoicePaymentData($invoice, $direction, $purpose, $data);
+            }
+            if ($goldDeal) {
+                $this->validateGoldDealPaymentData($goldDeal, $direction, $purpose, $data);
             }
 
             if (! empty($data['chequebook_id'])) {
@@ -75,7 +88,9 @@ class ChequeService
 
             $document = $this->postInitialDocument($user, $cheque);
             $paymentSubject = $direction === ChequeType::RECEIVABLE ? self::DOCUMENTS_RECEIVABLE_CONFIG : self::DOCUMENTS_PAYABLE_CONFIG;
-            $payment = $invoice ? $this->paymentService->saveChequePayment($user, $invoice, $cheque, $document, $this->subject($paymentSubject)) : null;
+            $payment = $invoice
+                ? $this->paymentService->saveChequePayment($user, $invoice, $cheque, $document, $this->subject($paymentSubject))
+                : ($goldDeal ? $this->saveGoldDealChequePayment($user, $goldDeal, $cheque, $document, $this->subject($paymentSubject)) : null);
 
             $this->history($cheque, $user, null, $status, $document, $payment, $data['description'] ?? null);
 
@@ -102,12 +117,22 @@ class ChequeService
             $initialHistory = $lockedCheque->histories()->whereNull('from_status')->oldest('id')->first();
             $initialPayment = $initialHistory?->payment;
             $invoice = $initialPayment?->invoice;
+            $goldDeal = $initialPayment?->goldDeal;
+            if ($invoice && $goldDeal) {
+                throw ValidationException::withMessages(['gold_deal_id' => __('A cheque cannot settle an invoice and a gold sale at the same time.')]);
+            }
             if ($invoice) {
                 $this->validateInvoicePaymentData($invoice, $direction, $purpose, $data, $initialPayment);
             }
+            if ($goldDeal) {
+                $goldDeal = GoldDeal::where('company_id', getActiveLegacyCompany())
+                    ->where('fiscal_year_id', getActiveFiscalYear())
+                    ->lockForUpdate()->findOrFail($goldDeal->id);
+                $this->validateGoldDealPaymentData($goldDeal, $direction, $purpose, $data, $initialPayment);
+            }
 
             if ($initialHistory?->document_id) {
-                DocumentService::deleteDocument($initialHistory->document_id);
+                DocumentService::deleteDocument($initialHistory->document_id, $goldDeal !== null);
             }
 
             $status = $this->initialStatus($direction, $purpose);
@@ -132,7 +157,9 @@ class ChequeService
             $document = $this->postInitialDocument($user, $lockedCheque);
             if ($initialPayment && $document) {
                 $paymentSubject = $direction === ChequeType::RECEIVABLE ? self::DOCUMENTS_RECEIVABLE_CONFIG : self::DOCUMENTS_PAYABLE_CONFIG;
-                $initialPayment = $this->paymentService->saveChequePayment($user, $invoice, $lockedCheque, $document, $this->subject($paymentSubject), $initialPayment);
+                $initialPayment = $invoice
+                    ? $this->paymentService->saveChequePayment($user, $invoice, $lockedCheque, $document, $this->subject($paymentSubject), $initialPayment)
+                    : ($goldDeal ? $this->saveGoldDealChequePayment($user, $goldDeal, $lockedCheque, $document, $this->subject($paymentSubject), $initialPayment) : $initialPayment);
             } elseif ($initialPayment) {
                 $initialPayment->delete();
                 $initialPayment = null;
@@ -158,6 +185,9 @@ class ChequeService
     {
         DB::transaction(function () use ($cheque) {
             $lockedCheque = Cheque::query()->lockForUpdate()->findOrFail($cheque->id);
+            if ($lockedCheque->payments()->whereNotNull('gold_deal_id')->exists()) {
+                throw ValidationException::withMessages(['cheque' => 'چک متصل به فروش قطعی طلا قابل حذف نیست؛ برای اصلاح وضعیت از گردش چک استفاده کنید.']);
+            }
 
             $invoices = Invoice::whereIn('id', $lockedCheque->payments()->whereNotNull('invoice_id')->pluck('invoice_id')->unique())->get();
             $documentIds = $lockedCheque->histories()->pluck('document_id')->merge($lockedCheque->payments()->pluck('document_id'))
@@ -429,6 +459,60 @@ class ChequeService
         if ($decision->hasErrors()) {
             throw ValidationException::withMessages(['invoice_id' => $decision->messages->pluck('text')->all()]);
         }
+    }
+
+    private function validateGoldDealPaymentData(GoldDeal $deal, ChequeType $direction, ChequeType $purpose, array $data, ?Payment $except = null): void
+    {
+        if ($deal->status !== 'posted' || $deal->type !== 'sale'
+            || (int) $deal->company_id !== (int) getActiveLegacyCompany()
+            || (int) $deal->fiscal_year_id !== (int) getActiveFiscalYear()) {
+            throw ValidationException::withMessages(['gold_deal_id' => 'معامله طلای انتخاب‌شده برای دریافت وجه معتبر نیست.']);
+        }
+        if ($purpose !== ChequeType::SETTLEMENT || $direction !== ChequeType::RECEIVABLE) {
+            throw ValidationException::withMessages(['purpose' => 'برای تسویه فروش طلا فقط چک دریافتی قابل ثبت است.']);
+        }
+        if ((int) ($data['customer_id'] ?? 0) !== (int) $deal->customer_id) {
+            throw ValidationException::withMessages(['customer_id' => 'صاحب حساب چک باید همان خریدار فاکتور طلا باشد.']);
+        }
+
+        $amount = BigDecimal::of((string) ($data['amount'] ?? 0));
+        $remaining = BigDecimal::of($deal->remainingAmountRial($except));
+        if (! $amount->isGreaterThan(0) || $amount->isGreaterThan($remaining)) {
+            throw ValidationException::withMessages(['amount' => 'مبلغ چک از مانده بدهی فروش طلا بیشتر است یا معتبر نیست.']);
+        }
+    }
+
+    private function saveGoldDealChequePayment(
+        User $user,
+        GoldDeal $deal,
+        Cheque $cheque,
+        Document $document,
+        int $settlementSubjectId,
+        ?Payment $payment = null
+    ): Payment {
+        $attributes = [
+            'invoice_id' => null,
+            'gold_deal_id' => $deal->id,
+            'cheque_id' => $cheque->id,
+            'payer_id' => $cheque->customer_id,
+            'amount' => $cheque->amount,
+            'date' => $cheque->write_date,
+            'description' => $cheque->desc,
+            'reference_number' => $cheque->sayad_number,
+            'document_id' => $document->id,
+            'settlement_subject_id' => $settlementSubjectId,
+            'creator_id' => $user->id,
+        ];
+
+        if ($payment) {
+            $payment->update($attributes);
+        } else {
+            $payment = Payment::create($attributes);
+        }
+
+        DocumentService::syncDocumentable($document, $payment);
+
+        return $payment->fresh();
     }
 
     private function allocateChequebookLeaf(int $chequebookId): string

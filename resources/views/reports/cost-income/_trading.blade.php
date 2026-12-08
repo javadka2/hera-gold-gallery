@@ -1,5 +1,5 @@
 @php
-    $currency = config('amir.currency') ?? __('Rial');
+    $currency = moneyDisplayUnit();
     $netSales = (int) ($invoices['netSales'] ?? 0);
     $netPurchases = (int) ($invoices['netPurchases'] ?? 0);
     $tradingMargin = (int) ($invoices['tradingMargin'] ?? 0);
@@ -8,7 +8,7 @@
     $tradingCards = [
         [
             'title' => __('Net Sales'),
-            'value' => $netSales,
+            'value' => moneyDisplayAmount($netSales),
             'suffix' => $currency,
             'tone' => 'success',
             'icon' => 'sales',
@@ -16,7 +16,7 @@
         ],
         [
             'title' => __('Net Purchases'),
-            'value' => $netPurchases,
+            'value' => moneyDisplayAmount($netPurchases),
             'suffix' => $currency,
             'tone' => 'warning',
             'icon' => 'buy',
@@ -24,8 +24,8 @@
         ],
         [
             'title' => __('Trading Margin'),
-            'value' => abs($tradingMargin),
-            'suffix' => $tradingMargin >= 0 ? __('Profit') : __('Loss'),
+            'value' => moneyDisplayAmount(abs($tradingMargin)),
+            'suffix' => ($tradingMargin >= 0 ? __('Profit') : __('Loss')) . ' (' . $currency . ')',
             'tone' => $tradingMargin >= 0 ? 'primary' : 'error',
             'detail' => __('Net sales minus net purchases'),
             'icon' => 'profit',
@@ -55,7 +55,7 @@
                     <div>
                         <div class="mb-1 flex items-center justify-between gap-3 text-[.8125rem] lg:text-sm">
                             <span class="font-medium">{{ __('Net Sales') }}</span>
-                            <span class="tabular-nums">{{ formatNumber($netSales) }}</span>
+                            <span class="tabular-nums">{{ formatMoney($netSales) }}</span>
                         </div>
                         <progress class="progress progress-success h-2" value="{{ $netSales }}" max="{{ $tradingMax }}"></progress>
                     </div>
@@ -63,7 +63,7 @@
                     <div>
                         <div class="mb-1 flex items-center justify-between gap-3 text-[.8125rem] lg:text-sm">
                             <span class="font-medium">{{ __('Net Purchases') }}</span>
-                            <span class="tabular-nums">{{ formatNumber($netPurchases) }}</span>
+                            <span class="tabular-nums">{{ formatMoney($netPurchases) }}</span>
                         </div>
                         <progress class="progress progress-warning h-2" value="{{ $netPurchases }}" max="{{ $tradingMax }}"></progress>
                     </div>

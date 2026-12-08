@@ -22,7 +22,7 @@
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <x-stat-card :title="__('Date')" :value="$invoice->date ? formatDate($invoice->date) : ''" />
                 <x-stat-card :title="__('Total Quantity')" :value="formatNumber($invoice->items->sum('quantity'))" />
-                <x-stat-card :title="__('Total Value')" :value="formatNumber($invoice->amount)" />
+                <x-stat-card :title="__('Total Value')" :value="formatMoney($invoice->amount)" />
             </div>
 
             @if ($invoice->description)
@@ -60,8 +60,8 @@
                                 </td>
                                 <td>{{ $item->description }}</td>
                                 <td>{{ formatNumber($item->quantity) }}</td>
-                                <td>{{ formatNumber($item->unit_price) }}</td>
-                                <td>{{ formatNumber($item->quantity * $item->unit_price) }}</td>
+                                <td>{{ formatMoney($item->unit_price) }}</td>
+                                <td>{{ formatMoney($item->quantity * $item->unit_price) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
