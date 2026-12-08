@@ -6,7 +6,7 @@
                 <th class="px-4 py-2">{{ __('Customer') }}</th>
                 <th class="px-4 py-2">{{ __('Document') }}</th>
                 <th class="px-4 py-2">{{ __('Date') }}</th>
-                <th class="px-4 py-2">{{ __('Price') }} ({{ config('amir.currency') ?? __('Rial') }})</th>
+                <th class="px-4 py-2">{{ __('Price') }} ({{ moneyDisplayUnit() }})</th>
                 <th class="px-4 py-2">{{ __('Status') }}</th>
                 @if ($showMoadianColumn)
                     <th class="px-4 py-2">{{ __('Moadian Status') }}</th>
@@ -56,7 +56,7 @@
                         @endif
                     </td>
                     <td class="px-4 py-2">{{ isset($invoice->date) ? formatDate($invoice->date) : '' }}</td>
-                    <td class="px-4 py-2">{{ isset($invoice->amount) ? formatNumber($invoice->amount - $invoice->subtraction) : '' }}</td>
+                    <td class="px-4 py-2">{{ isset($invoice->amount) ? formatMoney($invoice->amount - $invoice->subtraction) : '' }}</td>
                     <td class="px-4 py-2">{{ $invoice->status?->label() ?? '' }}</td>
                     @if ($showMoadianColumn)
                         <td class="px-4 py-2">

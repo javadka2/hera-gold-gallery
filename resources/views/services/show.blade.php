@@ -31,9 +31,9 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
                 <div class="card bg-base-200 shadow">
                     <div class="card-body p-4">
-                        <h3 class="card-title text-sm text-gray-500">{{ __('Selling Price') }} ({{ config('amir.currency') ?? __('Rial') }})</h3>
+                        <h3 class="card-title text-sm text-gray-500">{{ __('Selling Price') }} ({{ moneyDisplayUnit() }})</h3>
                         <p class="text-2xl font-bold text-secondary">
-                            {{ isset($service->selling_price) ? formatNumber($service->selling_price) : '0' }}
+                            {{ isset($service->selling_price) ? formatMoney($service->selling_price) : '0' }}
                         </p>
                     </div>
                 </div>
@@ -49,9 +49,9 @@
             <div class="divider text-lg font-semibold">{{ __('Account Subjects') }}</div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
                 @can('reports.ledger')
-                    <x-stat-card-link :title="__('Income Subject')" :value="formatNumber(\App\Services\SubjectService::sumSubject($service->subject))" :link="route('transactions.index', ['subject_id' => $service->subject->id])" :currency="config('amir.currency') ?? __('Rial')" type="success" icon="income" />
-                    <x-stat-card-link :title="__('Cost of Services Subject')" :value="formatNumber(\App\Services\SubjectService::sumSubject($service->cogsSubject))" :link="route('transactions.index', ['subject_id' => $service->cogsSubject->id])" :currency="config('amir.currency') ?? __('Rial')" type="error" icon="cogs" />
-                    <x-stat-card-link :title="__('Sales Returns Subject')" :value="formatNumber(\App\Services\SubjectService::sumSubject($service->salesReturnsSubject))" :link="route('transactions.index', ['subject_id' => $service->salesReturnsSubject->id])" :currency="config('amir.currency') ?? __('Rial')" type="warning" icon="returns" />
+                    <x-stat-card-link :title="__('Income Subject')" :value="formatMoney(\App\Services\SubjectService::sumSubject($service->subject))" :link="route('transactions.index', ['subject_id' => $service->subject->id])" :currency="moneyDisplayUnit()" type="success" icon="income" />
+                    <x-stat-card-link :title="__('Cost of Services Subject')" :value="formatMoney(\App\Services\SubjectService::sumSubject($service->cogsSubject))" :link="route('transactions.index', ['subject_id' => $service->cogsSubject->id])" :currency="moneyDisplayUnit()" type="error" icon="cogs" />
+                    <x-stat-card-link :title="__('Sales Returns Subject')" :value="formatMoney(\App\Services\SubjectService::sumSubject($service->salesReturnsSubject))" :link="route('transactions.index', ['subject_id' => $service->salesReturnsSubject->id])" :currency="moneyDisplayUnit()" type="warning" icon="returns" />
                 @endcan
             </div>
 

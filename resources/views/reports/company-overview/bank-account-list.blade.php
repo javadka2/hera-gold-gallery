@@ -27,7 +27,7 @@
                         {{ $bankAccounts->find($bankAccountId)?->name ?? '-' }}
                     </a>
                     <span class="font-mono">
-                        {{ localizeNumber(number_format(-1 * $balance)) }}
+                        {{ formatMoney(-1 * $balance) }}
                     </span>
                 </div>
             @empty

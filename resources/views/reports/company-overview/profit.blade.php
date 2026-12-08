@@ -17,7 +17,7 @@
                 <h2 class="card-title text-sm leading-5 lg:text-base lg:leading-normal">{{ __('Profit and loss') }}</h2>
                 <p class="text-xs text-base-content/55">
                     <span class="font-semibold {{ $profit >= 0 ? 'text-success' : 'text-error' }}">
-                        {{ formatNumber($profit) }} {{ config('amir.currency') ?? __('Rial') }}
+                        {{ formatMoney($profit) }} {{ moneyDisplayUnit() }}
                     </span>
                 </p>
             </div>

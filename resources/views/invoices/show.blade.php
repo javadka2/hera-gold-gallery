@@ -87,9 +87,9 @@
                     class="stats shadow bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200/60 dark:from-slate-800 dark:to-sky-950/40 dark:border-sky-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                     <div class="stat">
                         <div class="stat-title text-blue-500 dark:text-sky-300">{{ __('Subtotal') }}
-                            ({{ config('amir.currency') ?? __('Rial') }})</div>
+                            ({{ moneyDisplayUnit() }})</div>
                         <div class="stat-value text-blue-600 dark:text-sky-200 text-3xl">
-                            {{ formatNumber($invoice->items->reduce(fn($carry, $item) => $carry + ($item->quantity ?? 0) * ($item->unit_price ?? 0), 0)) }}
+                            {{ formatMoney($invoice->items->reduce(fn($carry, $item) => $carry + ($item->quantity ?? 0) * ($item->unit_price ?? 0), 0)) }}
                         </div>
                         <div class="stat-desc text-blue-400 dark:text-sky-400/80">{{ __('Before discounts and tax') }}
                         </div>
@@ -100,9 +100,9 @@
                     class="stats shadow bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200/60 dark:from-slate-800 dark:to-amber-950/40 dark:border-amber-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                     <div class="stat">
                         <div class="stat-title text-amber-500 dark:text-amber-300">{{ __('Discounts') }}
-                            ({{ config('amir.currency') ?? __('Rial') }})</div>
+                            ({{ moneyDisplayUnit() }})</div>
                         <div class="stat-value text-amber-600 dark:text-amber-200 text-3xl">
-                            {{ formatNumber($invoice->items->reduce(fn($carry, $item) => $carry + ($item->unit_discount ?? 0), 0)) }}
+                            {{ formatMoney($invoice->items->reduce(fn($carry, $item) => $carry + ($item->unit_discount ?? 0), 0)) }}
                         </div>
                         <div class="stat-desc text-amber-400 dark:text-amber-400/80">{{ __('Total deductions') }}</div>
                     </div>
@@ -112,9 +112,9 @@
                     class="stats shadow bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200/60 dark:from-slate-800 dark:to-emerald-950/40 dark:border-emerald-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                     <div class="stat">
                         <div class="stat-title text-emerald-500 dark:text-emerald-300">{{ __('VAT') }}
-                            ({{ config('amir.currency') ?? __('Rial') }})</div>
+                            ({{ moneyDisplayUnit() }})</div>
                         <div class="stat-value text-emerald-600 dark:text-emerald-200 text-3xl">
-                            {{ formatNumber($invoice->items->reduce(fn($carry, $item) => $carry + ($item->vat ?? 0), 0)) }}
+                            {{ formatMoney($invoice->items->reduce(fn($carry, $item) => $carry + ($item->vat ?? 0), 0)) }}
                         </div>
                         <div class="stat-desc text-emerald-400 dark:text-emerald-400/80">{{ __('Collected tax') }}
                         </div>
@@ -125,9 +125,9 @@
                     class="stats shadow bg-gradient-to-br from-indigo-50 to-indigo-100 border border-indigo-200/60 dark:from-slate-800 dark:to-indigo-950/40 dark:border-indigo-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                     <div class="stat">
                         <div class="stat-title text-indigo-500 dark:text-indigo-300">{{ __('Grand total') }}
-                            ({{ config('amir.currency') ?? __('Rial') }})</div>
+                            ({{ moneyDisplayUnit() }})</div>
                         <div class="stat-value text-indigo-600 dark:text-indigo-200 text-3xl">
-                            {{ formatNumber(($invoice->amount ?? 0) - ($invoice->subtraction ?? 0)) }}</div>
+                            {{ formatMoney(($invoice->amount ?? 0) - ($invoice->subtraction ?? 0)) }}</div>
                         <div class="stat-desc text-indigo-400 dark:text-indigo-400/80">{{ __('Payable amount') }}</div>
                     </div>
                 </div>
@@ -266,12 +266,12 @@
                                     </td>
                                     <td class="px-4 py-3">{{ $item->description }}</td>
                                     <td class="px-4 py-3 text-right">{{ formatNumber($item->quantity ?? 0) }}</td>
-                                    <td class="px-4 py-3 text-right">{{ formatNumber($item->unit_price ?? 0) }}</td>
-                                    <td class="px-4 py-3 text-right">{{ formatNumber($item->unit_discount ?? 0) }}
+                                    <td class="px-4 py-3 text-right">{{ formatMoney($item->unit_price ?? 0) }}</td>
+                                    <td class="px-4 py-3 text-right">{{ formatMoney($item->unit_discount ?? 0) }}
                                     </td>
-                                    <td class="px-4 py-3 text-right">{{ formatNumber($item->vat ?? 0) }}</td>
+                                    <td class="px-4 py-3 text-right">{{ formatMoney($item->vat ?? 0) }}</td>
                                     <td class="px-4 py-3 text-right">
-                                        {{ formatNumber(($item->quantity ?? 0) * ($item->unit_price ?? 0) - ($item->unit_discount ?? 0) + ($item->vat ?? 0)) }}
+                                        {{ formatMoney(($item->quantity ?? 0) * ($item->unit_price ?? 0) - ($item->unit_discount ?? 0) + ($item->vat ?? 0)) }}
                                     </td>
                                 </tr>
                             @empty
@@ -325,7 +325,7 @@
                                             <td class="px-4 py-3 text-right">{{ formatDate($returnedInvoice->date) }}
                                             </td>
                                             <td class="px-4 py-3 text-right">
-                                                {{ formatNumber($returnedInvoice->amount) }}</td>
+                                                {{ formatMoney($returnedInvoice->amount) }}</td>
                                         </tr>
                                     @empty
                                         <tr>
@@ -383,9 +383,9 @@
                             class="stats shadow bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200/60 dark:from-slate-800 dark:to-sky-950/40 dark:border-sky-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                             <div class="stat">
                                 <div class="stat-title text-blue-500 dark:text-sky-300">{{ __('Subtotal') }}
-                                    ({{ config('amir.currency') ?? __('Rial') }})</div>
+                                    ({{ moneyDisplayUnit() }})</div>
                                 <div class="stat-value text-blue-600 dark:text-sky-200 text-3xl">
-                                    {{ formatNumber($invoice->getReturnedInvoice()?->items->reduce(fn($carry, $item) => $carry + ($item->quantity ?? 0) * ($item->unit_price ?? 0), 0)) }}
+                                    {{ formatMoney($invoice->getReturnedInvoice()?->items->reduce(fn($carry, $item) => $carry + ($item->quantity ?? 0) * ($item->unit_price ?? 0), 0)) }}
                                 </div>
                                 <div class="stat-desc text-blue-400 dark:text-sky-400/80">
                                     {{ __('Before discounts and tax') }}</div>
@@ -396,9 +396,9 @@
                             class="stats shadow bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200/60 dark:from-slate-800 dark:to-amber-950/40 dark:border-amber-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                             <div class="stat">
                                 <div class="stat-title text-amber-500 dark:text-amber-300">{{ __('Discounts') }}
-                                    ({{ config('amir.currency') ?? __('Rial') }})</div>
+                                    ({{ moneyDisplayUnit() }})</div>
                                 <div class="stat-value text-amber-600 dark:text-amber-200 text-3xl">
-                                    {{ formatNumber($invoice->getReturnedInvoice()?->items->reduce(fn($carry, $item) => $carry + ($item->unit_discount ?? 0), 0)) }}
+                                    {{ formatMoney($invoice->getReturnedInvoice()?->items->reduce(fn($carry, $item) => $carry + ($item->unit_discount ?? 0), 0)) }}
                                 </div>
                                 <div class="stat-desc text-amber-400 dark:text-amber-400/80">
                                     {{ __('Total deductions') }}</div>
@@ -409,9 +409,9 @@
                             class="stats shadow bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200/60 dark:from-slate-800 dark:to-emerald-950/40 dark:border-emerald-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                             <div class="stat">
                                 <div class="stat-title text-emerald-500 dark:text-emerald-300">{{ __('VAT') }}
-                                    ({{ config('amir.currency') ?? __('Rial') }})</div>
+                                    ({{ moneyDisplayUnit() }})</div>
                                 <div class="stat-value text-emerald-600 dark:text-emerald-200 text-3xl">
-                                    {{ formatNumber($invoice->getReturnedInvoice()?->items->reduce(fn($carry, $item) => $carry + ($item->vat ?? 0), 0)) }}
+                                    {{ formatMoney($invoice->getReturnedInvoice()?->items->reduce(fn($carry, $item) => $carry + ($item->vat ?? 0), 0)) }}
                                 </div>
                                 <div class="stat-desc text-emerald-400 dark:text-emerald-400/80">
                                     {{ __('Collected tax') }}</div>
@@ -422,9 +422,9 @@
                             class="stats shadow bg-gradient-to-br from-indigo-50 to-indigo-100 border border-indigo-200/60 dark:from-slate-800 dark:to-indigo-950/40 dark:border-indigo-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                             <div class="stat">
                                 <div class="stat-title text-indigo-500 dark:text-indigo-300">{{ __('Grand total') }}
-                                    ({{ config('amir.currency') ?? __('Rial') }})</div>
+                                    ({{ moneyDisplayUnit() }})</div>
                                 <div class="stat-value text-indigo-600 dark:text-indigo-200 text-3xl">
-                                    {{ formatNumber(($invoice->getReturnedInvoice()?->amount ?? 0) - ($invoice->getReturnedInvoice()?->subtraction ?? 0)) }}
+                                    {{ formatMoney(($invoice->getReturnedInvoice()?->amount ?? 0) - ($invoice->getReturnedInvoice()?->subtraction ?? 0)) }}
                                 </div>
                                 <div class="stat-desc text-indigo-400 dark:text-indigo-400/80">
                                     {{ __('Payable amount') }}</div>
@@ -465,13 +465,13 @@
                                         <td class="px-4 py-3">{{ $item->description }}</td>
                                         <td class="px-4 py-3 text-right">{{ formatNumber($item->quantity ?? 0) }}
                                         </td>
-                                        <td class="px-4 py-3 text-right">{{ formatNumber($item->unit_price ?? 0) }}
+                                        <td class="px-4 py-3 text-right">{{ formatMoney($item->unit_price ?? 0) }}
                                         </td>
                                         <td class="px-4 py-3 text-right">
-                                            {{ formatNumber($item->unit_discount ?? 0) }}</td>
-                                        <td class="px-4 py-3 text-right">{{ formatNumber($item->vat ?? 0) }}</td>
+                                            {{ formatMoney($item->unit_discount ?? 0) }}</td>
+                                        <td class="px-4 py-3 text-right">{{ formatMoney($item->vat ?? 0) }}</td>
                                         <td class="px-4 py-3 text-right">
-                                            {{ formatNumber(($item->quantity ?? 0) * ($item->unit_price ?? 0) - ($item->unit_discount ?? 0) + ($item->vat ?? 0)) }}
+                                            {{ formatMoney(($item->quantity ?? 0) * ($item->unit_price ?? 0) - ($item->unit_discount ?? 0) + ($item->vat ?? 0)) }}
                                         </td>
                                     </tr>
                                 @empty
@@ -545,12 +545,12 @@
                                             <td class="px-4 py-3">{{ $ancillaryCost->type?->label() ?? '—' }}</td>
                                             <td class="px-4 py-3">{{ $ancillaryCost->status?->label() ?? '—' }}</td>
                                             <td class="px-4 py-3 text-right">
-                                                {{ formatNumber((float) ($ancillaryCost->amount ?? 0) - (float) ($ancillaryCost->vat ?? 0)) }}
+                                                {{ formatMoney((float) ($ancillaryCost->amount ?? 0) - (float) ($ancillaryCost->vat ?? 0)) }}
                                             </td>
                                             <td class="px-4 py-3 text-right">
-                                                {{ formatNumber((float) ($ancillaryCost->vat ?? 0)) }}</td>
+                                                {{ formatMoney((float) ($ancillaryCost->vat ?? 0)) }}</td>
                                             <td class="px-4 py-3 text-right">
-                                                {{ formatNumber((float) ($ancillaryCost->amount ?? 0)) }}</td>
+                                                {{ formatMoney((float) ($ancillaryCost->amount ?? 0)) }}</td>
                                             <td class="px-4 py-3">
                                                 @php
                                                     $ancillaryChangeStatusValidation = \App\Services\AncillaryCostService::getChangeStatusValidation(
@@ -680,14 +680,14 @@
                         <div class="card-body p-4">
                             <h3 class="card-title text-xs uppercase tracking-wide text-gray-500 dark:text-slate-300">
                                 {{ __('Invoice Total') }}</h3>
-                            <p class="text-lg font-bold">{{ formatNumber((float) $invoice->amount) }}</p>
+                            <p class="text-lg font-bold">{{ formatMoney((float) $invoice->amount) }}</p>
                         </div>
                     </div>
                     <div class="card bg-base-200 shadow">
                         <div class="card-body p-4">
                             <h3 class="card-title text-xs uppercase tracking-wide text-gray-500 dark:text-slate-300">
                                 {{ __('Paid Amount') }}</h3>
-                            <p class="text-lg font-bold text-success">{{ formatNumber($paidAmount) }}</p>
+                            <p class="text-lg font-bold text-success">{{ formatMoney($paidAmount) }}</p>
                         </div>
                     </div>
                     <div class="card bg-base-200 shadow">
@@ -695,7 +695,7 @@
                             <h3 class="card-title text-xs uppercase tracking-wide text-gray-500 dark:text-slate-300">
                                 {{ __('Remaining Amount') }}</h3>
                             <p class="text-lg font-bold {{ $remainingAmount > 0 ? 'text-error' : 'text-success' }}">
-                                {{ formatNumber($remainingAmount) }}</p>
+                                {{ formatMoney($remainingAmount) }}</p>
                         </div>
                     </div>
                 </div>
@@ -735,7 +735,7 @@
                                                 {{ $payment->settlementSubject()?->fullname() ?? '—' }}
                                             @endif
                                         </td>
-                                        <td class="px-4 py-3 text-right">{{ formatNumber((float) $payment->amount) }}
+                                        <td class="px-4 py-3 text-right">{{ formatMoney((float) $payment->amount) }}
                                         </td>
                                         <td class="px-4 py-3">
                                             @if ($payment->document)
