@@ -108,7 +108,7 @@
                             $isBalance = $document->transactions->sum('value') !== 0.0;
                         @endphp
                         <tr class="{{ $isBalance ? 'text-red-500' : ($document->approved_at ? '' : 'text-gray-500') }}"
-                            title="{{ $isBalance ? formatNumber($document->transactions->sum('value')) : '' }}" >
+                            title="{{ $isBalance ? formatMoney($document->transactions->sum('value')) : '' }}" >
                             <td class="p-2">
                                 <a href="{{ route('documents.show', $document->id) }}">
                                     {{ formatDocumentNumber($document->number) }}

@@ -28,8 +28,8 @@
                 <x-stat-card :title="__('IBAN')" :value="$bankAccount->iban" type="info" />
                 <x-stat-card :title="__('Owner')" :value="$bankAccount->owner ?? '-'" type="info" />
                 @can('reports.ledger')
-                    <x-stat-card-link :title="__('Subject Balance')" :value="formatNumber(\App\Services\SubjectService::sumSubject($bankAccount->subject, true, false) ?? 0)"
-                        :link="route('transactions.index', ['subject_id' => $bankAccount->subject->id])" :currency="config('amir.currency') ?? __('Rial')" type="success"
+                    <x-stat-card-link :title="__('Subject Balance')" :value="formatMoney(\App\Services\SubjectService::sumSubject($bankAccount->subject, true, false) ?? 0)"
+                        :link="route('transactions.index', ['subject_id' => $bankAccount->subject->id])" :currency="moneyDisplayUnit()" type="success"
                         icon="income" />
                 @endcan
             </div>

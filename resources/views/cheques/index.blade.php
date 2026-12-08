@@ -160,7 +160,7 @@
                                         </div>
                                         <div class="flex items-center justify-between gap-3 border-t border-base-200 pt-2">
                                             <span>{{ __('Amount') }}</span>
-                                            <span class="font-bold text-base-content">{{ formatNumber($cheque->amount) }}</span>
+                                            <span class="font-bold text-base-content">{{ formatMoney($cheque->amount) }} {{ moneyDisplayUnit() }}</span>
                                         </div>
                                     </div>
 

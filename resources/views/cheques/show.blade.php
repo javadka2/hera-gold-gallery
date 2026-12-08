@@ -67,9 +67,9 @@
                                 class="whitespace-nowrap text-xs font-medium text-base-content/50">{{ __('Amount') }}</span>
                             <span class="h-4 w-px bg-base-content/15"></span>
                             <span class="whitespace-nowrap text-sm font-bold text-primary">
-                                {{ formatNumber($cheque->amount) }}
+                                {{ formatMoney($cheque->amount) }}
                                 <span
-                                    class="text-xs font-normal text-base-content/40">{{ config('amir.currency') ?? __('Rial') }}</span>
+                                    class="text-xs font-normal text-base-content/40">{{ moneyDisplayUnit() }}</span>
                             </span>
                         </div>
 

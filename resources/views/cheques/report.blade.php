@@ -69,8 +69,8 @@
                     </div>
                     <div class="min-w-0">
                         <p class="text-xs font-medium text-base-content/45">{{ __('Total cheque amount') }}</p>
-                        <p class="mt-1 truncate text-2xl font-bold text-success">{{ formatNumber($totalChequeAmount) }}</p>
-                        <p class="text-xs text-base-content/40">{{ config('amir.currency') ?? __('Rial') }}</p>
+                        <p class="mt-1 truncate text-2xl font-bold text-success">{{ formatMoney($totalChequeAmount) }}</p>
+                        <p class="text-xs text-base-content/40">{{ moneyDisplayUnit() }}</p>
                     </div>
                 </div>
             </div>
@@ -84,8 +84,8 @@
                     </div>
                     <div class="min-w-0">
                         <p class="text-xs font-medium text-base-content/45">{{ __('Total amount of overdue outstanding cheques') }}</p>
-                        <p class="mt-1 truncate text-2xl font-bold text-error">{{ formatNumber($overdue) }}</p>
-                        <p class="text-xs text-base-content/40">{{ config('amir.currency') ?? __('Rial') }}</p>
+                        <p class="mt-1 truncate text-2xl font-bold text-error">{{ formatMoney($overdue) }}</p>
+                        <p class="text-xs text-base-content/40">{{ moneyDisplayUnit() }}</p>
                     </div>
                 </div>
             </div>
@@ -115,8 +115,8 @@
                                 <span class="badge badge-sm {{ $style['badge'] }}">{{ $status->label() }}</span>
                                 <span class="text-xl font-bold text-base-content">{{ localizeNumber($row?->count ?? 0) }}</span>
                             </div>
-                            <p class="mt-4 truncate text-lg font-semibold text-base-content/80">{{ formatNumber($row?->total ?? 0) }}</p>
-                            <p class="mt-0.5 text-xs text-base-content/40">{{ config('amir.currency') ?? __('Rial') }}</p>
+                            <p class="mt-4 truncate text-lg font-semibold text-base-content/80">{{ formatMoney($row?->total ?? 0) }}</p>
+                            <p class="mt-0.5 text-xs text-base-content/40">{{ moneyDisplayUnit() }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -135,7 +135,7 @@
                     </div>
                     <div class="text-end">
                         <p class="text-xs text-base-content/40">{{ __('Total cheque amount') }}</p>
-                        <p class="font-bold text-warning">{{ formatNumber($upcomingAmount) }}</p>
+                        <p class="font-bold text-warning">{{ formatMoney($upcomingAmount) }}</p>
                     </div>
                 </div>
 
@@ -171,7 +171,7 @@
                                             @endif
                                         </td>
                                         <td class="whitespace-nowrap font-medium">{{ formatDate($cheque->due_date) }}</td>
-                                        <td class="whitespace-nowrap font-semibold">{{ formatNumber($cheque->amount) }}</td>
+                                        <td class="whitespace-nowrap font-semibold">{{ formatMoney($cheque->amount) }}</td>
                                         <td>
                                             <a href="{{ route('cheques.show', $cheque) }}" class="btn btn-ghost btn-square btn-xs" title="{{ __('View') }}">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -67,8 +67,8 @@
                     class="stats shadow bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200/60 dark:from-slate-800 dark:to-sky-950/40 dark:border-sky-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                     <div class="stat">
                         <div class="stat-title text-blue-500 dark:text-sky-300">{{ __('Total Debit') }}
-                            ({{ config('amir.currency') ?? __('Rial') }})</div>
-                        <div class="stat-value text-blue-600 dark:text-sky-200 text-3xl">{{ formatNumber($sumDebit) }}</div>
+                            ({{ moneyDisplayUnit() }})</div>
+                        <div class="stat-value text-blue-600 dark:text-sky-200 text-3xl">{{ formatMoney($sumDebit) }}</div>
                         <div class="stat-desc text-blue-400 dark:text-sky-400/80">{{ __('Total debit in document') }}</div>
                     </div>
                 </div>
@@ -77,8 +77,8 @@
                     class="stats shadow bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200/60 dark:from-slate-800 dark:to-emerald-950/40 dark:border-emerald-500/20 dark:shadow-none dark:ring-1 dark:ring-white/5">
                     <div class="stat">
                         <div class="stat-title text-emerald-500 dark:text-emerald-300">{{ __('Total Credit') }}
-                            ({{ config('amir.currency') ?? __('Rial') }})</div>
-                        <div class="stat-value text-emerald-600 dark:text-emerald-200 text-3xl">{{ formatNumber($sumCredit) }}</div>
+                            ({{ moneyDisplayUnit() }})</div>
+                        <div class="stat-value text-emerald-600 dark:text-emerald-200 text-3xl">{{ formatMoney($sumCredit) }}</div>
                         <div class="stat-desc text-emerald-400 dark:text-emerald-400/80">{{ __('Total credit in document') }}</div>
                     </div>
                 </div>
@@ -104,8 +104,8 @@
                                 <th class="px-4 py-3 text-right">{{ __('Code') }}</th>
                                 <th class="px-4 py-3 text-right">{{ __('Account') }}</th>
                                 <th class="px-4 py-3 text-right">{{ __('Description') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('Debit') }}</th>
-                                <th class="px-4 py-3 text-right">{{ __('Credit') }}</th>
+                                <th class="px-4 py-3 text-right">{{ __('Debit') }} ({{ moneyDisplayUnit() }})</th>
+                                <th class="px-4 py-3 text-right">{{ __('Credit') }} ({{ moneyDisplayUnit() }})</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -123,10 +123,10 @@
                                     </td>
                                     <td class="px-4 py-3">{{ $transaction->desc ?? '—' }}</td>
                                     <td class="px-4 py-3 text-right">
-                                        {{ $transaction->value < 0 ? formatNumber(abs($transaction->value)) : formatNumber(0) }}
+                                        {{ $transaction->value < 0 ? formatMoney(abs($transaction->value)) : formatMoney(0) }}
                                     </td>
                                     <td class="px-4 py-3 text-right">
-                                        {{ $transaction->value > 0 ? formatNumber($transaction->value) : formatNumber(0) }}
+                                        {{ $transaction->value > 0 ? formatMoney($transaction->value) : formatMoney(0) }}
                                     </td>
                                 </tr>
                             @empty
@@ -146,10 +146,10 @@
                                     {{ __('Total Document:') }}
                                 </td>
                                 <td class="px-4 py-3 text-right text-sm text-gray-600 dark:text-slate-300">
-                                    {{ formatNumber($sumDebit) }}
+                                    {{ formatMoney($sumDebit) }}
                                 </td>
                                 <td class="px-4 py-3 text-right text-sm text-gray-600 dark:text-slate-300">
-                                    {{ formatNumber($sumCredit) }}
+                                    {{ formatMoney($sumCredit) }}
                                 </td>
                             </tr>
                         </tfoot>
@@ -191,7 +191,7 @@
                                         {{ $document->invoice->date ? formatDate($document->invoice->date) : '—' }}
                                     </td>
                                     <td class="px-4 py-3 text-right">
-                                        {{ formatNumber(($document->invoice->amount ?? 0) - ($document->invoice->subtraction ?? 0)) }}
+                                        {{ formatMoney(($document->invoice->amount ?? 0) - ($document->invoice->subtraction ?? 0)) }}
                                     </td>
                                     <td class="px-4 py-3 text-center">
                                         <a href="{{ route('invoices.show', $document->invoice) }}" class="btn btn-sm btn-info">{{ __('Show') }}</a>
