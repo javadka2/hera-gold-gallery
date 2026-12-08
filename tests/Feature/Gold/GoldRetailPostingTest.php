@@ -131,10 +131,10 @@ class GoldRetailPostingTest extends TestCase
         $this->assertSame(2, GoldTaxPolicy::where('company_id', $this->company->id)->count());
     }
 
-    private function receive(): GoldPiece
+    private function receive(string $sku = 'HR-1001'): GoldPiece
     {
         return app(GoldRetailService::class)->receivePiece($this->user, [
-            'sku' => 'HR-1001',
+            'sku' => $sku,
             'name' => 'انگشتر کلاسیک',
             'category_id' => $this->category->id,
             'net_gold_weight_g' => '1.235',
@@ -752,13 +752,80 @@ class GoldRetailPostingTest extends TestCase
         ]);
     }
 
+    public function test_purchase_form_accepts_tomans_and_posts_exact_rials(): void
+    {
+        $this->withoutMiddleware();
+        $this->withoutVite();
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag());
+
+        $this->actingAs($this->user)->get(route('gold.pieces.create'))
+            ->assertOk()
+            ->assertSee('بهای خرید واقعی (تومان)')
+            ->assertSee('name="acquisition_cost_toman"', false)
+            ->assertDontSee('name="acquisition_cost_rial"', false);
+
+        $data = [
+            'sku' => 'TOMAN-001', 'name' => 'Toman receipt', 'category_id' => $this->category->id,
+            'net_gold_weight_g' => '1', 'karat' => '18', 'making_fee_percent' => '0',
+            'acquisition_cost_toman' => '۲٬۰۰۰٬۰۰۰', 'supplier_customer_id' => $this->supplier->id,
+        ];
+        $this->post(route('gold.pieces.store'), $data)
+            ->assertRedirect(route('gold.pieces.index'))
+            ->assertSessionHasNoErrors();
+
+        $piece = GoldPiece::where('sku', 'TOMAN-001')->firstOrFail();
+        $this->assertSame('20000000', (string) $piece->acquisition_cost_rial);
+        $entries = Transaction::where('document_id', $piece->acquisition_document_id)->pluck('value');
+        $this->assertCount(2, $entries);
+        $this->assertEquals(20000000, $entries->max());
+        $this->assertEquals(-20000000, $entries->min());
+
+        foreach (['0', '1.5', '100000000000'] as $invalid) {
+            $this->post(route('gold.pieces.store'), array_merge($data, [
+                'sku' => 'INVALID-TOMAN', 'acquisition_cost_toman' => $invalid,
+            ]))->assertSessionHasErrors('acquisition_cost_toman');
+        }
+        $this->assertSame(1, GoldPiece::count());
+    }
+
+    public function test_two_sales_for_same_customer_keep_separate_documents_and_balances(): void
+    {
+        $firstPiece = $this->receive();
+        $secondPiece = $this->receive('HR-1002');
+        $service = app(GoldRetailService::class);
+        $first = $service->sell($this->user, $firstPiece->id, $this->saleInput($firstPiece));
+        $second = $service->sell($this->user, $secondPiece->id, $this->saleInput($secondPiece));
+
+        $this->assertNotEquals($first->id, $second->id);
+        $this->assertNotEquals($first->document_id, $second->document_id);
+        $this->assertNotEquals($firstPiece->acquisition_document_id, $secondPiece->acquisition_document_id);
+        $this->assertSame($this->buyer->id, $first->customer_id);
+        $this->assertSame($this->buyer->id, $second->customer_id);
+
+        $payment = $service->recordPayment($this->user, $first->id, [
+            'amount_toman' => '1000000',
+            'settlement_subject_id' => $this->bankSettlementSubject(),
+            'idempotency_key' => (string) Str::uuid(),
+        ]);
+        $this->assertSame($first->id, $payment->gold_deal_id);
+        $this->assertSame('144813430', $first->fresh()->remainingAmountRial());
+        $this->assertSame('154813430', $second->fresh()->remainingAmountRial());
+        $this->assertSame(0, $second->payments()->count());
+        $this->assertSame('154813430', (string) $first->fresh()->total_rial);
+
+        $this->assertEquals(-154813430, Transaction::where('document_id', $first->document_id)
+            ->where('subject_id', $this->buyer->subject_id)->sum('value'));
+        $this->assertEquals(-254813430, Transaction::where('document_id', $first->document_id)
+            ->where('value', '<', 0)->sum('value'));
+    }
+
     public function test_zero_weight_receipt_is_rejected_as_validation_error_not_http_500(): void
     {
         $this->withoutMiddleware();
         $response = $this->actingAs($this->user)->post(route('gold.pieces.store'), [
             'sku' => 'ZERO-WEIGHT', 'name' => 'Invalid', 'category_id' => $this->category->id,
             'net_gold_weight_g' => '0', 'karat' => '18', 'making_fee_percent' => '0',
-            'acquisition_cost_rial' => '10000000', 'supplier_customer_id' => $this->supplier->id,
+            'acquisition_cost_toman' => '1000000', 'supplier_customer_id' => $this->supplier->id,
         ]);
         $response->assertSessionHasErrors('net_gold_weight_g');
         $this->assertSame(0, GoldPiece::count());
