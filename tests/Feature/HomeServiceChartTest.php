@@ -500,62 +500,62 @@ class HomeServiceChartTest extends TestCase
 
         $this->getJson(route('home.summary', ['metric' => 'profit']))->assertOk()->assertExactJson([
             'metric' => 'profit',
-            'formattedValue' => formatNumber(1250),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(125, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'sales']))->assertOk()->assertExactJson([
             'metric' => 'sales',
-            'formattedValue' => formatNumber(2500.5),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(250.05, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'inventory']))->assertOk()->assertExactJson([
             'metric' => 'inventory',
-            'formattedValue' => formatNumber(3750),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(375, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'expenses']))->assertOk()->assertExactJson([
             'metric' => 'expenses',
-            'formattedValue' => formatNumber(450),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(45, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'purchases']))->assertOk()->assertExactJson([
             'metric' => 'purchases',
-            'formattedValue' => formatNumber(1750),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(175, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'average_sales']))->assertOk()->assertExactJson([
             'metric' => 'average_sales',
-            'formattedValue' => formatNumber(2500.5),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(250.05, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'average_purchases']))->assertOk()->assertExactJson([
             'metric' => 'average_purchases',
-            'formattedValue' => formatNumber(1750),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(175, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'inventory_retail']))->assertOk()->assertExactJson([
             'metric' => 'inventory_retail',
-            'formattedValue' => formatNumber(1640),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(164, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'inventory_average_cost']))->assertOk()->assertExactJson([
             'metric' => 'inventory_average_cost',
-            'formattedValue' => formatNumber(200),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(20, 3),
+            'unit' => __('Toman'),
         ]);
 
         $this->getJson(route('home.summary', ['metric' => 'inventory_average_price']))->assertOk()->assertExactJson([
             'metric' => 'inventory_average_price',
-            'formattedValue' => formatNumber(300),
-            'unit' => __('Rial'),
+            'formattedValue' => formatNumber(30, 3),
+            'unit' => __('Toman'),
         ]);
     }
 
@@ -582,8 +582,8 @@ class HomeServiceChartTest extends TestCase
         ] as $metric => $value) {
             $this->getJson(route('home.summary', ['metric' => $metric]))->assertOk()->assertExactJson([
                 'metric' => $metric,
-                'formattedValue' => formatNumber($value),
-                'unit' => __('Rial'),
+                'formattedValue' => formatNumber($value / 10, 3),
+                'unit' => __('Toman'),
             ]);
         }
     }
