@@ -82,9 +82,9 @@
                         </select>
                     </label>
                     <label class="hera-field">
-                        <span>بهای خرید واقعی (ریال) <b class="hera-required">*</b></span>
-                        <input class="hera-input" name="acquisition_cost_rial" inputmode="numeric" dir="ltr" value="{{ old('acquisition_cost_rial') }}" placeholder="500000000" required>
-                        <small>این مبلغ برای ثبت حسابداری خرید استفاده می‌شود.</small>
+                        <span>بهای خرید واقعی (تومان) <b class="hera-required">*</b></span>
+                        <input class="hera-input" name="acquisition_cost_toman" inputmode="numeric" dir="ltr" value="{{ old('acquisition_cost_toman') }}" placeholder="50000000" required>
+                        <small>مبلغ را به تومان وارد کنید؛ برای ثبت سند حسابداری خودکار به ریال تبدیل می‌شود.</small>
                     </label>
                 </div>
                 @if($suppliers->isEmpty())
