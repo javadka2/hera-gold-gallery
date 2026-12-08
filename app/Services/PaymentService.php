@@ -21,15 +21,53 @@ class PaymentService
 {
     public function settlementSubjectIds(): array
     {
-        $bankRootId = (int) config('amir.bank');
-        $cashBookId = (int) config('amir.cash_book');
+        $companyId = (int) getActiveLegacyCompany();
+        $bankRoot = $this->settlementRoot('bank', '010', $companyId);
+        $cashRoot = $this->settlementRoot('cash_book', '011', $companyId);
 
-        $bankSubjectIds = BankAccount::query()->whereNotNull('subject_id')->pluck('subject_id')->all();
-        $cashSubtreeIds = $cashBookId ? (Subject::find($cashBookId)?->getAllDescendantIds() ?? []) : [];
-        $ids = array_map('intval', array_merge($bankSubjectIds, $cashSubtreeIds));
-        $ids = array_diff($ids, [$bankRootId, $cashBookId]);
+        // BankAccount.subject_id is the preferred source, while the chart
+        // hierarchy also covers older bank accounts whose link was not backfilled.
+        $candidateIds = array_map('intval', array_merge(
+            BankAccount::query()->whereNotNull('subject_id')->pluck('subject_id')->all(),
+            $bankRoot?->getAllDescendantIds() ?? [],
+            $cashRoot?->getAllDescendantIds() ?? [],
+        ));
 
-        return array_values(array_unique($ids));
+        $rootIds = array_map('intval', array_filter([$bankRoot?->id, $cashRoot?->id]));
+        $candidateIds = array_values(array_unique(array_diff($candidateIds, $rootIds)));
+
+        if ($candidateIds === []) {
+            return [];
+        }
+
+        // Posting must target leaf accounts, never a grouping/root account.
+        return Subject::query()
+            ->where('company_id', $companyId)
+            ->whereIn('id', $candidateIds)
+            ->whereDoesntHave('children')
+            ->orderBy('code')
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+    }
+
+    private function settlementRoot(string $configKey, string $code, int $companyId): ?Subject
+    {
+        $roots = Subject::query()
+            ->where('company_id', $companyId)
+            ->whereNull('parent_id');
+
+        $configuredId = (int) config('amir.'.$configKey);
+        if ($configuredId > 0) {
+            $configured = (clone $roots)->whereKey($configuredId)->first();
+            if ($configured && (string) $configured->code === $code) {
+                return $configured;
+            }
+        }
+
+        // Config values can be stale after account-tree maintenance. Resolve
+        // the canonical seeded root by code rather than disabling payments.
+        return $roots->where('code', $code)->first();
     }
 
     public function settlementSubjects(): Collection
