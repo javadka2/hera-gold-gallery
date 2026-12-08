@@ -22,6 +22,7 @@ use App\Models\Subject;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Gold\GoldRetailService;
+use App\Services\PaymentService;
 use App\Services\Gold\GoldInventoryService;
 use App\Services\ChequeService;
 use App\Services\DocumentService;
@@ -228,6 +229,51 @@ class GoldRetailPostingTest extends TestCase
         $this->assertSame(1, GoldDeal::count());
         $this->assertSame(2, Document::count());
         $this->assertDatabaseHas('gold_moadian_submissions', ['gold_deal_id' => $deal->id, 'status' => 'not_submitted']);
+    }
+
+    public function test_settlement_options_fall_back_to_canonical_cash_and_bank_roots_when_config_is_stale(): void
+    {
+        $bankRoot = Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'Banks',
+            'code' => '010',
+            'parent_id' => null,
+            'type' => SubjectType::BOTH,
+        ]);
+        $bankLeaf = Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'Bank account',
+            'code' => '010001',
+            'parent_id' => $bankRoot->id,
+            'type' => SubjectType::BOTH,
+        ]);
+        $cashRoot = Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'Cash',
+            'code' => '011',
+            'parent_id' => null,
+            'type' => SubjectType::BOTH,
+        ]);
+        $cashLeaf = Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'Cash box',
+            'code' => '011001',
+            'parent_id' => $cashRoot->id,
+            'type' => SubjectType::BOTH,
+        ]);
+
+        // Simulate old/stale config values left behind after chart-of-accounts edits.
+        config([
+            'amir.bank' => $this->supplier->subject_id,
+            'amir.cash_book' => $this->buyer->subject_id,
+        ]);
+
+        $ids = app(PaymentService::class)->settlementSubjectIds();
+
+        $this->assertContains($bankLeaf->id, $ids);
+        $this->assertContains($cashLeaf->id, $ids);
+        $this->assertNotContains($bankRoot->id, $ids);
+        $this->assertNotContains($cashRoot->id, $ids);
     }
 
     private function bankSettlementSubject(): int
