@@ -21,12 +21,28 @@ class PaymentService
 {
     public function settlementSubjectIds(): array
     {
-        $companyId = (int) getActiveLegacyCompany();
-        $bankRoot = $this->settlementRoot('bank', '010', $companyId);
-        $cashRoot = $this->settlementRoot('cash_book', '011', $companyId);
+        $bankRootId = (int) config('amir.bank');
+        $cashBookId = (int) config('amir.cash_book');
 
-        // BankAccount.subject_id is the preferred source, while the chart
-        // hierarchy also covers older bank accounts whose link was not backfilled.
+        $bankSubjectIds = BankAccount::query()->whereNotNull('subject_id')->pluck('subject_id')->all();
+        $cashSubtreeIds = $cashBookId ? (Subject::find($cashBookId)?->getAllDescendantIds() ?? []) : [];
+        $ids = array_map('intval', array_merge($bankSubjectIds, $cashSubtreeIds));
+        $ids = array_diff($ids, [$bankRootId, $cashBookId]);
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Gold retail uses the canonical chart roots as a fallback when legacy
+     * config IDs are missing or stale. Keep the general invoice payment
+     * account resolver above unchanged.
+     */
+    public function goldRetailSettlementSubjectIds(): array
+    {
+        $companyId = (int) getActiveLegacyCompany();
+        $bankRoot = $this->goldRetailSettlementRoot('bank', '010', $companyId);
+        $cashRoot = $this->goldRetailSettlementRoot('cash_book', '011', $companyId);
+
         $candidateIds = array_map('intval', array_merge(
             BankAccount::query()->whereNotNull('subject_id')->pluck('subject_id')->all(),
             $bankRoot?->getAllDescendantIds() ?? [],
@@ -40,7 +56,6 @@ class PaymentService
             return [];
         }
 
-        // Posting must target leaf accounts, never a grouping/root account.
         return Subject::query()
             ->where('company_id', $companyId)
             ->whereIn('id', $candidateIds)
@@ -51,7 +66,23 @@ class PaymentService
             ->all();
     }
 
-    private function settlementRoot(string $configKey, string $code, int $companyId): ?Subject
+    public function goldRetailSettlementSubjects(): Collection
+    {
+        $ids = $this->goldRetailSettlementSubjectIds();
+
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        return Subject::query()
+            ->with('parent')
+            ->where('company_id', getActiveLegacyCompany())
+            ->whereIn('id', $ids)
+            ->orderBy('code')
+            ->get();
+    }
+
+    private function goldRetailSettlementRoot(string $configKey, string $code, int $companyId): ?Subject
     {
         $roots = Subject::query()
             ->where('company_id', $companyId)
@@ -65,8 +96,6 @@ class PaymentService
             }
         }
 
-        // Config values can be stale after account-tree maintenance. Resolve
-        // the canonical seeded root by code rather than disabling payments.
         return $roots->where('code', $code)->first();
     }
 
