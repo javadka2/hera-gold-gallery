@@ -484,12 +484,31 @@ class GoldRetailPostingTest extends TestCase
         $this->withoutVite();
         view()->share('errors', new \Illuminate\Support\ViewErrorBag());
         $piece = $this->receive();
+        $cashRoot = Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'Cash',
+            'code' => '011',
+            'parent_id' => null,
+            'type' => SubjectType::BOTH,
+        ]);
+        Subject::create([
+            'company_id' => $this->company->id,
+            'name' => 'صندوق',
+            'code' => '011001',
+            'parent_id' => $cashRoot->id,
+            'type' => SubjectType::BOTH,
+        ]);
+        config(['amir.cash_book' => $this->buyer->subject_id]);
 
         $this->actingAs($this->user)->post(route('gold.sales.quote', $piece->id), $this->saleInput($piece))
             ->assertOk()
             ->assertSee('روش تسویه فروش')
             ->assertSee('نقدی / کارت‌خوان / واریز بانکی')
-            ->assertSee('چک دریافتی');
+            ->assertSee('چک دریافتی')
+            ->assertSee('صندوق')
+            ->assertDontSee('value="cash" disabled')
+            ->assertDontSee('value="mixed" disabled')
+            ->assertDontSee('برای دریافت نقدی یا بانکی، ابتدا حساب صندوق یا بانک را در حسابداری تعریف کنید.');
 
         $deal = app(GoldRetailService::class)->sell($this->user, $piece->id, $this->saleInput($piece));
 
