@@ -222,7 +222,7 @@ class GoldRetailController extends Controller
             'rateToman' => $rate ? Exact::rialToToman((string) $rate->rate_per_gram_750_rial) : null,
             'quote' => $quote,
             'input' => array_merge($defaults, $input ?? []),
-            'settlementSubjects' => $this->paymentService->settlementSubjects(),
+            'settlementSubjects' => $this->paymentService->goldRetailSettlementSubjects(),
         ];
     }
 
@@ -257,7 +257,7 @@ class GoldRetailController extends Controller
             'buyerName' => $buyerName,
             'paidAmountRial' => $item->paidAmountRial(),
             'remainingAmountRial' => $item->remainingAmountRial(),
-            'settlementSubjects' => $this->paymentService->settlementSubjects(),
+            'settlementSubjects' => $this->paymentService->goldRetailSettlementSubjects(),
         ]);
     }
 
