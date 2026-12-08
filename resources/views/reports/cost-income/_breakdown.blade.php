@@ -35,7 +35,7 @@
                     <div class="relative mx-auto h-52 w-52">
                         <canvas id="{{ $section['id'] }}" class="h-full w-full"></canvas>
                         <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                            <span class="text-[.95rem] font-bold tabular-nums lg:text-lg">{{ formatNumber($section['items']->sum('amount')) }}</span>
+                            <span class="text-[.95rem] font-bold tabular-nums lg:text-lg">{{ formatMoney($section['items']->sum('amount')) }}</span>
                             <span class="text-xs text-base-content/55">{{ $section['centerLabel'] }}</span>
                         </div>
                     </div>
@@ -49,7 +49,7 @@
                                     <span class="truncate font-medium">{{ $item['name'] }}</span>
                                 </span>
                                 <span class="max-w-[55%] min-w-0 shrink break-all tabular-nums text-right">
-                                    {{ formatNumber($item['amount']) }}
+                                    {{ formatMoney($item['amount']) }}
                                     <span class="text-base-content/45">{{ formatNumber(round($item['amount'] / $sectionTotal * 100)) }}{{ __('Percent sign') }}</span>
                                 </span>
                             </li>
@@ -58,7 +58,7 @@
                         @if ($section['items']->count() > 6)
                             <li class="flex min-w-0 items-center justify-between gap-3 border-t border-base-300 pt-2 text-xs text-base-content/55">
                                 <span>{{ __('Other') }}</span>
-                                <span class="tabular-nums">{{ formatNumber($section['items']->slice(6)->sum('amount')) }}</span>
+                                <span class="tabular-nums">{{ formatMoney($section['items']->slice(6)->sum('amount')) }}</span>
                             </li>
                         @endif
                     </ul>

@@ -42,22 +42,22 @@
         <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <x-metric-card
                 :title="__('Product sales revenue')"
-                :value="$summary['product_revenue']"
-                :suffix="__('Rial')"
+                :value="moneyDisplayAmount($summary['product_revenue'])"
+                :suffix="moneyDisplayUnit()"
                 :detail="__('Net of sales returns and VAT')"
                 tone="success"
                 icon="sales" />
             <x-metric-card
                 :title="__('Product COGS')"
-                :value="$summary['product_cogs']"
-                :suffix="__('Rial')"
+                :value="moneyDisplayAmount($summary['product_cogs'])"
+                :suffix="moneyDisplayUnit()"
                 :detail="__('Cost snapshot at the time of sale')"
                 tone="error"
                 icon="cost" />
             <x-metric-card
                 :title="__('Product gross profit')"
-                :value="$summary['product_profit']"
-                :suffix="__('Rial')"
+                :value="moneyDisplayAmount($summary['product_profit'])"
+                :suffix="moneyDisplayUnit()"
                 :detail="__('Revenue minus COGS')"
                 tone="primary"
                 icon="profit" />
@@ -75,7 +75,7 @@
                 :title="__('Sales invoices')"
                 :value="$summary['sales_count']"
                 :suffix="__('Invoices')"
-                :detail="__('Average: :amount Rial', ['amount' => formatNumber($summary['average_sale'])])"
+                :detail="__('Average: :amount :currency', ['amount' => formatMoney($summary['average_sale']), 'currency' => moneyDisplayUnit()])"
                 :series="$productTrend['sell']"
                 tone="success"
                 icon="sales" />
@@ -83,20 +83,20 @@
                 :title="__('Purchase invoices')"
                 :value="$summary['purchase_count']"
                 :suffix="__('Invoices')"
-                :detail="__('Average: :amount Rial', ['amount' => formatNumber($summary['average_purchase'])])"
+                :detail="__('Average: :amount :currency', ['amount' => formatMoney($summary['average_purchase']), 'currency' => moneyDisplayUnit()])"
                 :series="$productTrend['buy']"
                 tone="info"
                 icon="buy" />
             <x-metric-card
                 :title="__('Sales returns and voids')"
-                :value="$summary['sales_returns']"
-                :suffix="__('Rial')"
+                :value="moneyDisplayAmount($summary['sales_returns'])"
+                :suffix="moneyDisplayUnit()"
                 :detail="__('Deducted from gross sales')"
                 tone="error" />
             <x-metric-card
                 :title="__('Purchase returns')"
-                :value="$summary['purchase_returns']"
-                :suffix="__('Rial')"
+                :value="moneyDisplayAmount($summary['purchase_returns'])"
+                :suffix="moneyDisplayUnit()"
                 :detail="__('Total returns in selected period')"
                 tone="warning" />
         </section>
@@ -191,7 +191,7 @@
                                     <th>{{ __('Name') }}</th>
                                     <th>{{ __('Type') }}</th>
                                     <th class="text-end">{{ __('Quantity') }}</th>
-                                    <th class="text-end">{{ __('Sales') }} ({{ __('Rial') }})</th>
+                                    <th class="text-end">{{ __('Sales') }} ({{ moneyDisplayUnit() }})</th>
                                     <th class="text-end">{{ __('Profit percentage') }}</th>
                                 </tr>
                             </thead>
@@ -208,7 +208,7 @@
                                         </td>
                                         <td><span class="badge badge-ghost badge-sm">{{ $row['kind'] }}</span></td>
                                         <td class="text-end tabular-nums">{{ formatNumber($row['quantity']) }}</td>
-                                        <td class="text-end tabular-nums">{{ formatNumber($row['amount']) }}</td>
+                                        <td class="text-end tabular-nums">{{ formatMoney($row['amount']) }}</td>
                                         <td class="text-end tabular-nums">
                                             {{ $row['profit_margin'] === null ? '—' : formatNumber($row['profit_margin']).'%' }}
                                         </td>
@@ -240,7 +240,7 @@
                                     <th>{{ __('Type') }}</th>
                                     <th>{{ __('Customer') }}</th>
                                     <th>{{ __('Date') }}</th>
-                                    <th class="text-end">{{ __('Amount') }} ({{ __('Rial') }})</th>
+                                    <th class="text-end">{{ __('Amount') }} ({{ moneyDisplayUnit() }})</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -268,7 +268,7 @@
                                             @endif
                                         </td>
                                         <td>{{ formatDate($invoice->date) }}</td>
-                                        <td class="text-end tabular-nums">{{ formatNumber($invoice->amount) }}</td>
+                                        <td class="text-end tabular-nums">{{ formatMoney($invoice->amount) }}</td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="5" class="text-center text-base-content/60">{{ __('No invoices found') }}</td></tr>
