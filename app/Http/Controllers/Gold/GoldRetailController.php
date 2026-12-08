@@ -110,8 +110,8 @@ class GoldRetailController extends Controller
                 $normalized[$field] = GoldDecimalInput::normalize($request->input($field));
             }
         }
-        if ($request->exists('acquisition_cost_rial')) {
-            $normalized['acquisition_cost_rial'] = GoldRialInput::normalize($request->input('acquisition_cost_rial'));
+        if ($request->exists('acquisition_cost_toman')) {
+            $normalized['acquisition_cost_toman'] = GoldRialInput::normalize($request->input('acquisition_cost_toman'));
         }
         $request->merge($normalized);
 
@@ -123,9 +123,13 @@ class GoldRetailController extends Controller
             'net_gold_weight_g' => ['required', 'numeric', 'gt:0', 'regex:/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/D'],
             'karat' => ['required', 'numeric', 'gt:0', 'lte:24', 'regex:/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/D'],
             'making_fee_percent' => ['required', 'numeric', 'between:0,100', 'regex:/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/D'],
-            'acquisition_cost_rial' => ['required', 'regex:/^[1-9]\d*$/D'],
+            'acquisition_cost_toman' => ['required', 'regex:/^[1-9]\d{0,10}$/D'],
             'supplier_customer_id' => 'required|integer',
-        ]);
+        ], [], ['acquisition_cost_toman' => 'بهای خرید واقعی (تومان)']);
+
+        // The form uses whole tomans; existing inventory and journals remain in rials.
+        $data['acquisition_cost_rial'] = Exact::tomanToRial((string) $data['acquisition_cost_toman'], false);
+        unset($data['acquisition_cost_toman']);
 
         $companyId = (int) getActiveLegacyCompany();
         if (filled($data['new_category_name'] ?? null)) {
