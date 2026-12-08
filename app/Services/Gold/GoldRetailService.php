@@ -451,7 +451,7 @@ final class GoldRetailService
 
     private function assertSettlementSubject(int $subjectId, int $yearId): void
     {
-        if (! $subjectId || ! in_array($subjectId, array_map('intval', $this->payments->settlementSubjectIds()), true)) {
+        if (! $subjectId || ! in_array($subjectId, array_map('intval', $this->payments->goldRetailSettlementSubjectIds()), true)) {
             throw ValidationException::withMessages(['settlement_subject_id' => 'حساب دریافت باید از حساب‌های صندوق یا بانک همین سال مالی باشد.']);
         }
 
