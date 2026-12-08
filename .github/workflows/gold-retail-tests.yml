@@ -11,8 +11,10 @@ on:
       - 'app/**'
       - 'database/**'
       - 'routes/**'
-      - 'resources/views/gold/**'
-      - 'tests/Feature/Gold/GoldRetailPostingTest.php'
+      - 'resources/views/**'
+      - 'resources/js/**'
+      - 'lang/**'
+      - 'tests/**'
       - 'composer.json'
       - 'composer.lock'
       - 'phpunit.xml'
@@ -61,6 +63,13 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
           php artisan config:clear
+
+      - name: Audit explicit currency labels in UI
+        run: |
+          git grep -n -E "amir\.currency|\bRial\b|ریال" -- resources/views resources/js app/Http/Controllers app/View || true
+
+      - name: Run dashboard and money display tests
+        run: php artisan test tests/Feature/HomeServiceChartTest.php tests/Unit/MoneyDisplayTest.php
 
       - name: Run gold retail feature tests
         run: php artisan test --filter=GoldRetailPostingTest

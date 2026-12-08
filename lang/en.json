@@ -1416,6 +1416,7 @@
     "Invoice {$action} successfully.": "Invoice {$action} successfully.",
     "InvoiceItem": "Invoice item",
     "Invoices": "Invoices",
+    "Average: :amount :currency": "Average: :amount :currency",
     "Average: :amount Rial": "Average: :amount Rial",
     "Compare product and service sales, purchases, and returns for :period.": "Compare product and service sales, purchases, and returns for :period.",
     "Cost snapshot at the time of sale": "Cost snapshot at the time of sale",

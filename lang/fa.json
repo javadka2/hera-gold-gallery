@@ -1435,6 +1435,7 @@
     "Total returns in selected period": "مجموع برگشتی‌های دوره انتخاب‌شده",
     "Deducted from gross sales": "کسرشده از فروش ناخالص",
     "Fiscal year to date": "از ابتدای سال مالی تاکنون",
+    "Average: :amount :currency": "میانگین: :amount :currency",
     "Average: :amount Rial": "میانگین: :amount ریال",
     "Compare product and service sales, purchases, and returns for :period.": "فروش، خرید و برگشت کالا و خدمات را برای :period مقایسه کنید.",
     "Invoices Amount": "مبلغ فاکتورها",
